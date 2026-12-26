@@ -1,0 +1,494 @@
+import AppKit
+import SwiftUI
+
+// MARK: - Notification Extensions
+
+extension Notification.Name {
+    static let insertTranscriptionText = Notification.Name("insertTranscriptionText")
+    static let updateTranscriptionHypothesisText = Notification.Name("updateTranscriptionHypothesisText")
+    static let commitTranscriptionHypothesisText = Notification.Name("commitTranscriptionHypothesisText")
+    static let resetTranscriptionHypothesisText = Notification.Name("resetTranscriptionHypothesisText")
+}
+
+// MARK: - Transcription Text Notification
+
+/// 主线程同步回执，只有实际写入的可编辑 NSTextView 才填写范围。
+final class TranscriptionTextNotification {
+    let text: String
+    let editorRange: SessionEditorRange?
+    var writtenRange: NSRange?
+    var previousDocument: String?
+    var previousRange: NSRange?
+
+    init(text: String, editorRange: SessionEditorRange? = nil) {
+        self.text = text
+        self.editorRange = editorRange
+    }
+}
+
+struct TextHighlightSegment: Equatable {
+    let range: NSRange
+    let color: NSColor
+
+    static func == (lhs: TextHighlightSegment, rhs: TextHighlightSegment) -> Bool {
+        lhs.range == rhs.range && lhs.color.isEqual(rhs.color)
+    }
+}
+
+// MARK: - Auto Scrolling Text Editor
+
+struct AutoScrollingTextEditor: NSViewRepresentable {
+    @Binding var text: String
+    @Binding var selectedRange: NSRange
+    var font: NSFont
+    var isEditable: Bool = true
+    var undoManager: UndoManager? = nil
+    var highlightRanges: [NSRange] = []
+    var highlightSegments: [TextHighlightSegment] = []
+    var highlightEnabled: Bool = false
+    var showBorder: Bool = false
+
+    private final class UndoProvidingTextView: NSTextView {
+        var providedUndoManager: UndoManager?
+
+        override var undoManager: UndoManager? {
+            providedUndoManager ?? super.undoManager
+        }
+    }
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(self)
+    }
+
+    @MainActor
+    class Coordinator: NSObject {
+        var parent: AutoScrollingTextEditor
+        weak var textView: NSTextView?
+        weak var scrollView: NSScrollView?
+        nonisolated(unsafe) var textChangeObserver: NSObjectProtocol?
+        nonisolated(unsafe) var selectionChangeObserver: NSObjectProtocol?
+        /// 标志位：当通过 insertText 插入文本时，防止 updateNSView 覆盖
+        var isInsertingText: Bool = false
+        /// 标志位：用户正在编辑（包括输入法/系统听写）
+        var isUserEditing: Bool = false
+        let trackedRanges = NSHashTable<SessionEditorRange>.weakObjects()
+        private var changingHypothesis = false
+        var activeHypothesisRange: NSRange?
+        var lastHighlightRanges: [NSRange] = []
+        var lastHighlightSegments: [TextHighlightSegment] = []
+        var isHighlightEnabled: Bool = false
+
+        init(_ parent: AutoScrollingTextEditor) {
+            self.parent = parent
+            super.init()
+
+            NotificationCenter.default.addObserver(
+                self,
+                selector: #selector(handleInsertText(_:)),
+                name: .insertTranscriptionText,
+                object: nil
+            )
+
+            NotificationCenter.default.addObserver(
+                self,
+                selector: #selector(handleUpdateHypothesisText(_:)),
+                name: .updateTranscriptionHypothesisText,
+                object: nil
+            )
+
+            NotificationCenter.default.addObserver(
+                self,
+                selector: #selector(handleCommitHypothesisText(_:)),
+                name: .commitTranscriptionHypothesisText,
+                object: nil
+            )
+
+            NotificationCenter.default.addObserver(
+                self,
+                selector: #selector(handleResetHypothesisText(_:)),
+                name: .resetTranscriptionHypothesisText,
+                object: nil
+            )
+        }
+
+        @objc func storageDidEdit(_ notification: Notification) {
+            guard let storage = notification.object as? NSTextStorage,
+                  storage.editedMask.contains(.editedCharacters) else { return }
+            let delta = storage.changeInLength
+            guard storage.editedRange.location != NSNotFound, storage.editedRange.length >= delta else { return }
+            let previous = NSRange(location: storage.editedRange.location, length: storage.editedRange.length - delta)
+            for anchor in trackedRanges.allObjects {
+                anchor.didEdit(previous: previous, delta: delta)
+            }
+            if !changingHypothesis, var hypothesis = activeHypothesisRange {
+                if NSMaxRange(previous) <= hypothesis.location {
+                    hypothesis.location += delta
+                    activeHypothesisRange = hypothesis
+                } else if previous.location < NSMaxRange(hypothesis) {
+                    activeHypothesisRange = nil
+                }
+            }
+        }
+
+        @objc private func handleInsertText(_ notification: Notification) {
+            guard let userInfo = notification.userInfo,
+                  let notificationData = userInfo["notification"] as? TranscriptionTextNotification else {
+                return
+            }
+            guard let textView, textView.isEditable else { return }
+            let start = textView.selectedRange.location
+            insertText(notificationData.text, editorRange: notificationData.editorRange)
+            notificationData.writtenRange = NSRange(location: start, length: notificationData.text.utf16.count)
+        }
+
+        @objc private func handleUpdateHypothesisText(_ notification: Notification) {
+            guard let userInfo = notification.userInfo,
+                  let notificationData = userInfo["notification"] as? TranscriptionTextNotification else {
+                return
+            }
+            guard let textView, textView.isEditable else { return }
+            // 窗口可能在相邻两次 ASR 更新之间重开。快照的 UTF-16 必须逐项相同才能复用 NSRange。
+            if activeHypothesisRange == nil, let previous = notificationData.previousDocument,
+               previous.utf16.elementsEqual(textView.string.utf16) {
+                activeHypothesisRange = notificationData.previousRange
+            }
+            updateHypothesisText(notificationData.text)
+            notificationData.writtenRange = activeHypothesisRange
+        }
+
+        @objc private func handleCommitHypothesisText(_ notification: Notification) {
+            guard let textView, textView.isEditable else { return }
+            if let anchor = notification.object as? SessionEditorRange, let range = activeHypothesisRange {
+                anchor.include(range, in: self)
+            }
+            commitHypothesisText()
+        }
+
+        @objc private func handleResetHypothesisText(_ notification: Notification) {
+            resetHypothesisText()
+        }
+
+        func insertText(_ newText: String, editorRange: SessionEditorRange? = nil) {
+            // 只读编辑器（校对/改写窗口）不接收听写插入，避免被广播通知写入
+            // 未确认文本、等下次 re-render 才被 .constant 绑定还原
+            guard let textView, textView.isEditable else { return }
+
+            // 设置标志位，防止 updateNSView 覆盖插入的文本
+            isInsertingText = true
+            activeHypothesisRange = nil
+
+            // 注册 undo 时捕获插入位置：执行撤销时按当时的插入范围删除，
+            // 不能用已移动的光标反推（会删错位置或因负 range 静默失效）
+            let insertLocation = textView.selectedRange.location
+            let insertedText = newText
+            // NSRange 按 UTF-16 计长，须用 NSString length 而非 String.count
+            // （Character 数对 emoji 等代理对字符偏短，撤销会删不干净）
+            let insertedUTF16Length = (insertedText as NSString).length
+            textView.undoManager?.registerUndo(withTarget: self) { [weak textView] coordinator in
+                guard let textView else { return }
+                let range = NSRange(location: insertLocation, length: insertedUTF16Length)
+                guard range.location >= 0, NSMaxRange(range) <= (textView.string as NSString).length else { return }
+                textView.replaceCharacters(in: range, with: "")
+                textView.setSelectedRange(NSRange(location: range.location, length: 0))
+            }
+
+            textView.replaceCharacters(in: NSRange(location: textView.selectedRange.location, length: 0), with: newText)
+
+            editorRange?.include(NSRange(location: insertLocation, length: insertedUTF16Length), in: self)
+            let newLocation = insertLocation + insertedUTF16Length
+            textView.setSelectedRange(NSRange(location: newLocation, length: 0))
+
+            parent.text = textView.string
+
+            if let scrollView {
+                scrollIfNeeded(scrollView)
+            }
+
+            // 延迟重置标志位，确保 SwiftUI 的视图更新周期完成
+            DispatchQueue.main.async { [weak self] in
+                self?.isInsertingText = false
+            }
+        }
+
+        func updateHypothesisText(_ newText: String) {
+            guard let textView, textView.isEditable else { return }
+
+            isInsertingText = true
+
+            let replaceRange: NSRange
+            if let activeHypothesisRange {
+                replaceRange = activeHypothesisRange
+            } else {
+                replaceRange = NSRange(location: textView.selectedRange.location, length: 0)
+            }
+
+            changingHypothesis = true
+            textView.replaceCharacters(in: replaceRange, with: newText)
+            changingHypothesis = false
+            // NSRange 按 UTF-16 计长（emoji 等代理对字符须按 NSString length）
+            let updatedRange = NSRange(location: replaceRange.location, length: (newText as NSString).length)
+            activeHypothesisRange = updatedRange
+            textView.setSelectedRange(NSRange(location: updatedRange.location + updatedRange.length, length: 0))
+            parent.text = textView.string
+
+            if let scrollView {
+                scrollIfNeeded(scrollView)
+            }
+
+            DispatchQueue.main.async { [weak self] in
+                self?.isInsertingText = false
+            }
+        }
+
+        func commitHypothesisText() {
+            activeHypothesisRange = nil
+        }
+
+        func resetHypothesisText() {
+            guard let textView else {
+                activeHypothesisRange = nil
+                return
+            }
+
+            if let activeHypothesisRange {
+                isInsertingText = true
+                textView.replaceCharacters(in: activeHypothesisRange, with: "")
+                textView.setSelectedRange(NSRange(location: activeHypothesisRange.location, length: 0))
+                parent.text = textView.string
+                self.activeHypothesisRange = nil
+                DispatchQueue.main.async { [weak self] in
+                    self?.isInsertingText = false
+                }
+            } else {
+                activeHypothesisRange = nil
+            }
+        }
+
+        private func scrollIfNeeded(_ scrollView: NSScrollView) {
+            guard let textView,
+                  let textContainer = textView.textContainer,
+                  let layoutManager = textContainer.layoutManager else { return }
+
+            layoutManager.ensureLayout(for: textContainer)
+            textView.scrollRangeToVisible(textView.selectedRange)
+        }
+
+        func syncTextFromView() {
+            guard let textView else { return }
+            let latest = textView.string
+            if parent.text != latest {
+                parent.text = latest
+            }
+        }
+
+        func syncSelectionFromView() {
+            guard let textView else { return }
+            let latest = textView.selectedRange()
+            if parent.selectedRange.location != latest.location || parent.selectedRange.length != latest.length {
+                parent.selectedRange = latest
+            }
+        }
+
+        func updateHighlights(ranges: [NSRange], segments: [TextHighlightSegment], isEnabled: Bool) {
+            let hasSegments = !segments.isEmpty
+            let hasRanges = !ranges.isEmpty
+            let shouldEnable = isEnabled && (hasSegments || hasRanges)
+
+            if ranges != lastHighlightRanges || segments != lastHighlightSegments || shouldEnable != isHighlightEnabled {
+                lastHighlightRanges = ranges
+                lastHighlightSegments = segments
+                isHighlightEnabled = shouldEnable
+                applyHighlightAttributes()
+            }
+        }
+
+        func applyHighlightAttributes() {
+            guard let textView else { return }
+            let fullRange = NSRange(location: 0, length: (textView.string as NSString).length)
+            textView.textStorage?.removeAttribute(.underlineStyle, range: fullRange)
+            textView.textStorage?.removeAttribute(.underlineColor, range: fullRange)
+            textView.textStorage?.removeAttribute(.backgroundColor, range: fullRange)
+
+            guard isHighlightEnabled else { return }
+            let alpha = LayoutConstants.enhancementHighlightOpacity
+
+            for segment in lastHighlightSegments where NSMaxRange(segment.range) <= fullRange.length {
+                let backgroundColor = segment.color.withAlphaComponent(alpha)
+                textView.textStorage?.addAttributes([
+                    .backgroundColor: backgroundColor
+                ], range: segment.range)
+            }
+
+            let underlineColor = NSColor.controlAccentColor.withAlphaComponent(alpha)
+            for range in lastHighlightRanges where NSMaxRange(range) <= fullRange.length {
+                textView.textStorage?.addAttributes([
+                    .underlineStyle: NSUnderlineStyle.single.rawValue,
+                    .underlineColor: underlineColor
+                ], range: range)
+            }
+        }
+
+        deinit {
+            NotificationCenter.default.removeObserver(self)
+            if let observer = textChangeObserver {
+                NotificationCenter.default.removeObserver(observer)
+            }
+            if let observer = selectionChangeObserver {
+                NotificationCenter.default.removeObserver(observer)
+            }
+        }
+    }
+
+    func makeNSView(context: Context) -> NSScrollView {
+        let scrollView = NSScrollView()
+        let textView = UndoProvidingTextView()
+        textView.providedUndoManager = undoManager
+
+        textView.isRichText = false
+        textView.importsGraphics = false
+        textView.allowsImageEditing = false
+        textView.usesRuler = false
+        textView.usesFontPanel = false
+        textView.isAutomaticQuoteSubstitutionEnabled = false
+        textView.isAutomaticDashSubstitutionEnabled = false
+        textView.isAutomaticTextReplacementEnabled = false
+        textView.isAutomaticSpellingCorrectionEnabled = false
+        textView.allowsUndo = true
+
+        textView.isEditable = isEditable
+        textView.isSelectable = true
+        textView.font = font
+        textView.defaultParagraphStyle = .init()
+        textView.textContainer?.lineFragmentPadding = 0
+        textView.textContainerInset = .init(width: 5, height: 5)
+        textView.enabledTextCheckingTypes = 0
+        textView.string = text
+        textView.typingAttributes = [
+            .font: font,
+            .foregroundColor: NSColor.textColor
+        ]
+
+        NotificationCenter.default.addObserver(context.coordinator, selector: #selector(Coordinator.storageDidEdit(_:)),
+                                               name: NSTextStorage.willProcessEditingNotification, object: textView.textStorage)
+        context.coordinator.textView = textView
+        context.coordinator.scrollView = scrollView
+
+        context.coordinator.textChangeObserver = NotificationCenter.default.addObserver(
+            forName: NSText.didChangeNotification,
+            object: textView,
+            queue: .main
+        ) { [weak coordinator = context.coordinator] _ in
+            Task { @MainActor in
+                coordinator?.isUserEditing = true
+                coordinator?.syncTextFromView()
+                // 延迟重置用户编辑标志，给 SwiftUI 更新周期时间
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak coordinator] in
+                    coordinator?.isUserEditing = false
+                }
+            }
+        }
+
+        context.coordinator.selectionChangeObserver = NotificationCenter.default.addObserver(
+            forName: NSTextView.didChangeSelectionNotification,
+            object: textView,
+            queue: .main
+        ) { [weak coordinator = context.coordinator] _ in
+            Task { @MainActor in
+                coordinator?.syncSelectionFromView()
+            }
+        }
+
+        scrollView.documentView = textView
+        scrollView.hasVerticalScroller = true
+        scrollView.hasHorizontalScroller = false
+        scrollView.borderType = showBorder ? .bezelBorder : .noBorder
+
+        return scrollView
+    }
+
+    func updateNSView(_ scrollView: NSScrollView, context: Context) {
+        guard let textView = scrollView.documentView as? NSTextView else { return }
+        (textView as? UndoProvidingTextView)?.providedUndoManager = undoManager
+
+        // 如果正在通过 insertText 插入文本，跳过更新以避免覆盖
+        if context.coordinator.isInsertingText {
+            return
+        }
+
+        // 如果用户正在编辑（包括输入法/系统听写），跳过更新以避免干扰
+        if context.coordinator.isUserEditing {
+            return
+        }
+
+        // 检查是否有 marked text（输入法预编辑文本/系统听写候选），避免破坏 IME 状态
+        if textView.hasMarkedText() {
+            return
+        }
+
+        // 只有在文本确实不同且不是由用户编辑引起的变化时才更新
+        if textView.string != text {
+            // 保存当前选区，但仅在安全的情况下恢复
+            let currentRange = textView.selectedRange()
+
+            let fullRange = NSRange(location: 0, length: (textView.string as NSString).length)
+            if textView.isEditable, textView.shouldChangeText(in: fullRange, replacementString: text) {
+                // 可编辑编辑器（如采纳校对结果）走登记 undo 的路径：
+                // 既有 undo 闭包记录的是绝对位置，绕过 undo 整体替换会让后续 Cmd+Z 删错位置
+                textView.replaceCharacters(in: fullRange, with: text)
+                textView.didChangeText()
+            } else {
+                textView.textStorage?.replaceCharacters(in: fullRange, with: text)
+            }
+            // 整体替换后新文本继承首字符属性，高亮范围即使没变也要重新应用
+            if context.coordinator.isHighlightEnabled {
+                context.coordinator.applyHighlightAttributes()
+            }
+
+            // 只在选区位置未改变时恢复，否则保持用户选区
+            let newRange = textView.selectedRange()
+            if newRange.location == 0 && newRange.length == 0 && currentRange.location <= (text as NSString).length {
+                textView.setSelectedRange(NSRange(location: currentRange.location, length: 0))
+            }
+        }
+
+        if textView.font != font {
+            textView.font = font
+        }
+
+        if textView.typingAttributes[.font] as? NSFont != font {
+            textView.typingAttributes[.font] = font
+        }
+
+        // 同步文字颜色，确保深色模式下自动跟随系统主题
+        if textView.textColor != NSColor.textColor {
+            textView.textColor = NSColor.textColor
+        }
+        if textView.typingAttributes[.foregroundColor] as? NSColor != NSColor.textColor {
+            textView.typingAttributes[.foregroundColor] = NSColor.textColor
+        }
+
+        // 确保背景色跟随系统主题
+        if textView.backgroundColor != NSColor.textBackgroundColor {
+            textView.backgroundColor = NSColor.textBackgroundColor
+        }
+
+        if textView.isEditable != isEditable {
+            textView.isEditable = isEditable
+        }
+
+        // 只在不干扰 marked text 时才更新选区
+        if !textView.hasMarkedText() {
+            let maxLen = (textView.string as NSString).length
+            let clampedLocation = max(0, min(selectedRange.location, maxLen))
+            let clampedLength = max(0, min(selectedRange.length, maxLen - clampedLocation))
+            let desiredRange = NSRange(location: clampedLocation, length: clampedLength)
+
+            let currentRange = textView.selectedRange()
+            if currentRange.location != desiredRange.location || currentRange.length != desiredRange.length {
+                textView.setSelectedRange(desiredRange)
+            }
+        }
+
+        context.coordinator.updateHighlights(ranges: highlightRanges, segments: highlightSegments, isEnabled: highlightEnabled)
+    }
+}

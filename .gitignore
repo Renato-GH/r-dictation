@@ -1,0 +1,36 @@
+# Xcode
+*.xcodeproj/xcuserdata/
+*.xcuserstate
+*.xcuserdatad
+xcuserdata/
+DerivedData/
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+.claude/
+.pi/
+*.swp
+*.swo
+
+# Local logs
+build.log
+
+# Firecrawl CLI
+.firecrawl/
+
+# Swift Package Manager
+.build/
+
+# CocoaPods
+Pods/
+.env
+
+# Temp files
+temp/
+
+# 构建产物（xcodebuild -derivedDataPath）
+build/
