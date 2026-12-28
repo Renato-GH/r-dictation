@@ -23,9 +23,15 @@ nonisolated enum PolishedPreset: String, CaseIterable, Sendable {
 
     var instruction: String {
         switch self {
-        case .general: "去掉语气词、口头禅，采用说话人最后纠正的说法，使用自然标点并合理分段。"
-        case .devPrompt: "保留代码标识符、路径、命令与技术术语原文，将要求整理为清晰的步骤或需求要点，保留约束和先后顺序。"
-        case .notes: "去掉口语冗余，按主题整理成简洁的段落或要点列表，保留重要细节。"
+        case .general: PromptText.localized(
+            zh: "去掉语气词、口头禅，采用说话人最后纠正的说法，使用自然标点并合理分段。",
+            en: "Remove filler words and verbal habits, keep the speaker’s final correction, and use natural punctuation and sensible paragraphs.")
+        case .devPrompt: PromptText.localized(
+            zh: "保留代码标识符、路径、命令与技术术语原文，将要求整理为清晰的步骤或需求要点，保留约束和先后顺序。",
+            en: "Keep code identifiers, paths, commands and technical terms exactly as they are. Turn the request into clear steps or requirements, keeping constraints and order.")
+        case .notes: PromptText.localized(
+            zh: "去掉口语冗余，按主题整理成简洁的段落或要点列表，保留重要细节。",
+            en: "Remove spoken redundancy and organize the text by topic into concise paragraphs or bullet points, keeping important details.")
         }
     }
 }

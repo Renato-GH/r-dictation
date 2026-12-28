@@ -22,7 +22,8 @@ nonisolated func openAICompatibleTextEnhancement(
 
     let systemContent = mode.systemPrompt(hotwords: hotwords)
     let userInstruction = instruction?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-    let userContent = userInstruction.isEmpty ? "原文：\n\(trimmedText)" : "原文：\n\(trimmedText)\n额外指令：\(userInstruction)"
+    let instructionLine = userInstruction.isEmpty ? nil : PromptText.extraInstruction(userInstruction)
+    let userContent = [PromptText.original, trimmedText, instructionLine].compactMap { $0 }.joined(separator: "\n")
 
     let maxTokens = UserDefaults.standard.integer(forKey: "textEnhancementMaxTokens")
     let body: [String: Any] = [

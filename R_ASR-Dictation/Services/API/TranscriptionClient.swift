@@ -192,11 +192,11 @@ nonisolated struct TextEnhancementClient: TextEnhancementProvider {
         let (modelID, alwaysThinking, reasoningEffort) = glmChatParams
 
         let userInstruction = instruction?.trimmingCharacters(in: .whitespacesAndNewlines)
-        let instructionLine = (userInstruction?.isEmpty == false) ? "额外指令：\(userInstruction ?? "")" : nil
+        let instructionLine = (userInstruction?.isEmpty == false) ? PromptText.extraInstruction(userInstruction ?? "") : nil
 
         let systemContent = mode.systemPrompt(hotwords: hotwords)
         let userContent = [
-            "原文：",
+            PromptText.original,
             trimmedText,
             instructionLine
         ].compactMap { $0 }.joined(separator: "\n")

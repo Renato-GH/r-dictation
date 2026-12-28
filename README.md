@@ -62,6 +62,7 @@ Provider documentation: [StepFun](https://platform.stepfun.ai/docs/en/api-refere
 - Xcode 27 or later (the project targets the macOS 27 SDK and uses Swift 6 language mode)
 - An API key for at least one speech provider, and an internet connection
 - The interface is available in English and Simplified Chinese and follows your system language. Other languages fall back to English
+- The prompts sent to text models, and the recognition language sent to StepFun, follow the interface language. To dictate in Chinese with StepFun on an English system, set this app's language to Simplified Chinese in **System Settings → General → Language & Region**. The English prompts have not been tested against the live APIs yet
 
 ## Build from source
 
