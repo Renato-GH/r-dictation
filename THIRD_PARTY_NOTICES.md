@@ -2,6 +2,10 @@
 
 R-Dictation does not bundle or link any third-party libraries. It uses only Apple's system frameworks, which are part of macOS and the Xcode SDK and are not redistributed here.
 
+## App icon
+
+The app icon (`R_ASR-Dictation/Resources/Assets.xcassets/AppIcon.appiconset`) was made for this project, modeled and rendered in Blender. Blender itself is not included. The image contains no lettering, fonts, or third-party models or textures.
+
 ## Sounds
 
 `dictation_start.wav` and `dictation_stop.wav` in `R_ASR-Dictation/Resources/Sounds/` are original to this project. They are synthesized by `scripts/generate-sounds.py` and covered by the project's [MIT license](LICENSE).
