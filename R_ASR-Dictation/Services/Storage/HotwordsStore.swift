@@ -12,7 +12,7 @@ final class HotwordsStore: ObservableObject {
         var sets: [String: [String]]
     }
 
-    private static let log = OSLog(subsystem: "com.glm.realtime-dictation", category: "HotwordsStore")
+    private static let log = OSLog(subsystem: "io.github.renato-gh.R-ASR-Dictation", category: "HotwordsStore")
 
     @Published var isEnabled: Bool {
         didSet { persist() }

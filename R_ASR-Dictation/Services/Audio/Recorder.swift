@@ -197,8 +197,8 @@ final class AudioSegmentRecorder: @unchecked Sendable {
     }
 
     // 音频引擎操作队列
-    private let audioQueue = DispatchQueue(label: "com.glm-asr.audio-engine", qos: .userInteractive)
-    private let processingQueue = DispatchQueue(label: "com.glm-asr.audio-processing", qos: .userInitiated)
+    private let audioQueue = DispatchQueue(label: "io.github.renato-gh.R-ASR-Dictation.audio-engine", qos: .userInteractive)
+    private let processingQueue = DispatchQueue(label: "io.github.renato-gh.R-ASR-Dictation.audio-processing", qos: .userInitiated)
 
     private let engine = AVAudioEngine()
     nonisolated(unsafe) private var isStopping: Bool = false
