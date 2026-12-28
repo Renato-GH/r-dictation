@@ -60,7 +60,7 @@ nonisolated struct StepFunTranscriptionClient: TranscriptionProvider {
                         // 否则模型始终处于热词模式，且这段指令文本本身可能被复述。
                         let hotwordsDefinition = PromptText.localized(
                             zh: "热词（hotwords）是用于提高识别准确度的参考词汇列表，仅作为识别辅助，不是语音内容。请仅转写音频中实际说出的内容。",
-                            en: "Hotwords are a list of reference terms that helps recognition accuracy. They are not part of the speech. Transcribe only what is actually said in the audio.")
+                            en: "Hotwords are a list of reference terms used only to improve recognition accuracy. They are not part of the speech. Transcribe only what is actually said in the audio.")
                         var effectivePrompt = prompt ?? ""
                         if effectivePrompt.isEmpty {
                             effectivePrompt = hotwordsDefinition
