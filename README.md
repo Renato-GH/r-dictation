@@ -8,8 +8,10 @@ It is for Mac users who already have, or are willing to get, an API key from one
 
 > The Xcode project, scheme and built app are named `R_ASR-Dictation`.
 
-<!-- Screenshot: main window -->
-<!-- Screenshot: settings, provider and API key page -->
+<p>
+  <img src="docs/images/main.png" alt="Main window" width="49%">
+  <img src="docs/images/dashboard.png" alt="Dashboard with word counts and an activity heatmap" width="49%">
+</p>
 
 ## Features
 

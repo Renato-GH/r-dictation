@@ -8,8 +8,10 @@
 
 > Xcode 工程、scheme 和编译出的 App 名称都是 `R_ASR-Dictation`。
 
-<!-- 截图：主窗口 -->
-<!-- 截图：设置里的服务商和 API key 页面 -->
+<p>
+  <img src="docs/images/main.zh-CN.png" alt="主窗口" width="49%">
+  <img src="docs/images/dashboard.zh-CN.png" alt="仪表盘：字数统计和活跃热力图" width="49%">
+</p>
 
 ## 功能
 
