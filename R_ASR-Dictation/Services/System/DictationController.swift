@@ -131,8 +131,8 @@ final class DictationController: ObservableObject {
         case missingKey(String)
         var errorDescription: String? {
             switch self {
-            case .editorChanged: "无法定位本次听写区间，请从历史记录复制原话。"
-            case .missingKey(let provider): "缺少 \(provider) 的 Chat API Key，请在「设置 > 账户」中配置。"
+            case .editorChanged: String(localized: "Can’t find this dictation in the text. Copy the verbatim version from History.")
+            case .missingKey(let provider): String(localized: "No API key for the \(provider) text model. Add one in Settings > Account.")
             }
         }
     }
@@ -140,7 +140,7 @@ final class DictationController: ObservableObject {
     func restoreLastPolishedSession() {
         guard let snapshot = lastPolishedSession else { return }
         guard snapshot.editorRange.replace(snapshot.polishedText, with: snapshot.rawText) else {
-            errorMessage = "整理稿已被编辑或无法定位，可点「复制原话」。"
+            errorMessage = String(localized: "The polished text was edited or can’t be found. You can click “Copy Verbatim” instead.")
             return
         }
         lastPolishedSession = nil
@@ -159,7 +159,7 @@ final class DictationController: ObservableObject {
                 return nil
             } catch {
                 if case InputInjector.BufferedPasteError.permission = error { permissionIssue = .accessibility }
-                return error.localizedDescription + " 文字已保存在历史记录。"
+                return String(localized: "\(error.localizedDescription) The text is saved in History.")
             }
         }
     }
@@ -323,8 +323,8 @@ final class DictationController: ObservableObject {
                             await MainActor.run {
                                 guard self.micSession === session else { return }
                                 self.status = .failed
-                                session.captureError = "缓冲已满，已停止录音"
-                                self.errorMessage = "缓冲已满，已停止录音"
+                                session.captureError = String(localized: "The buffer is full, so recording stopped")
+                                self.errorMessage = String(localized: "The buffer is full, so recording stopped")
                                 session.isStopping = true
                                 self.micInfoText = self.microphoneInfoText(queueDepth: depth)
                             }
@@ -657,7 +657,7 @@ final class DictationController: ObservableObject {
             } catch {
                 guard micSession === session else { return }
                 finishMicrophoneDictation(outcome: .failed, endedAt: endedAt,
-                                           error: "已保留原话，自动整理失败：" + error.localizedDescription)
+                                           error: String(localized: "Kept the verbatim text. Polishing failed: \(error.localizedDescription)"))
                 return
             }
         }
@@ -684,7 +684,7 @@ final class DictationController: ObservableObject {
 
     func terminateMicrophoneDictation() {
         guard micSession != nil else { return }
-        let error = status == .polishing ? "已保留原话，自动整理失败：已取消整理。" : nil
+        let error = status == .polishing ? String(localized: "Kept the verbatim text. Polishing failed: \(String(localized: "Polishing was canceled."))") : nil
         if let output = activeSession, output.insertionMode == .app || output.route.chatPreset != nil,
            !output.provisionalText.isEmpty {
             output.rawSessionText += output.provisionalText
@@ -792,10 +792,10 @@ final class DictationController: ObservableObject {
 
     private func microphoneInfoText(queueDepth: Int) -> String? {
         var parts: [String] = []
-        if micSession?.isStopping == true { parts.append("停止中") }
-        if micSegmentIndex > 0 { parts.append("第\(micSegmentIndex)段") }
-        if micAttempt > 0 { parts.append("第\(micAttempt)次") }
-        parts.append("队列\(queueDepth)")
+        if micSession?.isStopping == true { parts.append(String(localized: "Stopping")) }
+        if micSegmentIndex > 0 { parts.append(String(localized: "Segment \(micSegmentIndex)")) }
+        if micAttempt > 0 { parts.append(String(localized: "Attempt \(micAttempt)")) }
+        parts.append(String(localized: "Queue: \(queueDepth)"))
         return parts.joined(separator: " · ")
     }
 

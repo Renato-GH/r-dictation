@@ -191,7 +191,7 @@ final class AudioSegmentRecorder: @unchecked Sendable {
             case .microphonePermissionDenied:
                 PrivacyPane.microphone.deniedMessage
             case .missingInputNode:
-                "无法访问麦克风输入"
+                String(localized: "Can’t access the microphone input")
             }
         }
     }
@@ -287,7 +287,7 @@ final class AudioSegmentRecorder: @unchecked Sendable {
 
         let outputSampleRate: Double = 16_000
         guard let outputFormat = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: outputSampleRate, channels: 1, interleaved: false) else {
-            throw NSError(domain: "AudioSegmentRecorder", code: 1, userInfo: [NSLocalizedDescriptionKey: "无法创建输出音频格式"])
+            throw NSError(domain: "AudioSegmentRecorder", code: 1, userInfo: [NSLocalizedDescriptionKey: String(localized: "Couldn’t create the output audio format")])
         }
 
         // 多通道设备（USB 声卡等）先走手动混缩，converter 只做单声道降采样
@@ -296,7 +296,7 @@ final class AudioSegmentRecorder: @unchecked Sendable {
         let converterSourceFormat: AVAudioFormat
         if inputFormat.channelCount > 1 {
             guard let monoFormat = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: inputFormat.sampleRate, channels: 1, interleaved: false) else {
-                throw NSError(domain: "AudioSegmentRecorder", code: 6, userInfo: [NSLocalizedDescriptionKey: "无法创建单声道中间格式"])
+                throw NSError(domain: "AudioSegmentRecorder", code: 6, userInfo: [NSLocalizedDescriptionKey: String(localized: "Couldn’t create the intermediate mono format")])
             }
             converterSourceFormat = monoFormat
         } else {
@@ -304,7 +304,7 @@ final class AudioSegmentRecorder: @unchecked Sendable {
         }
 
         guard let converter = AVAudioConverter(from: converterSourceFormat, to: outputFormat) else {
-            throw NSError(domain: "AudioSegmentRecorder", code: 2, userInfo: [NSLocalizedDescriptionKey: "无法创建音频格式转换器"])
+            throw NSError(domain: "AudioSegmentRecorder", code: 2, userInfo: [NSLocalizedDescriptionKey: String(localized: "Couldn’t create the audio converter")])
         }
 
         let segmentHardFrameLimit = AVAudioFramePosition(outputSampleRate * maxSegmentDurationSeconds)
@@ -418,7 +418,7 @@ final class AudioSegmentRecorder: @unchecked Sendable {
                         let error = NSError(
                             domain: "AudioSegmentRecorder",
                             code: 8,
-                            userInfo: [NSLocalizedDescriptionKey: "音频设备已变化（如耳机连接或断开），录音已停止，请重新开始"]
+                            userInfo: [NSLocalizedDescriptionKey: String(localized: "The audio device changed (for example, headphones were connected or disconnected), so recording stopped. Start again.")]
                         )
                         Task { await self.stop(reportingError: error) }
                     }
@@ -434,7 +434,7 @@ final class AudioSegmentRecorder: @unchecked Sendable {
                             let error = NSError(
                                 domain: "AudioSegmentRecorder",
                                 code: 7,
-                                userInfo: [NSLocalizedDescriptionKey: "未检测到麦克风输入。请检查系统设置 → 声效 → 输出与输入 → 输入中的输入设备，以及 \(PrivacyPane.microphone.settingsPath) 中本应用的权限。"]
+                                userInfo: [NSLocalizedDescriptionKey: String(localized: "No microphone input detected. Check the input device in System Settings → Sound → Output & Input → Input, and this app’s permission in \(PrivacyPane.microphone.settingsPath).")]
                             )
                             await startupCheckWriter.finish(throwing: error)
                             await self.stop()
@@ -520,7 +520,7 @@ final class AudioSegmentRecorder: @unchecked Sendable {
                         let error = NSError(
                             domain: "AudioSegmentRecorder",
                             code: 8,
-                            userInfo: [NSLocalizedDescriptionKey: "音频处理链路停滞（积压 \(lag) 个缓冲区），本次听写已停止。请重新开始。"]
+                            userInfo: [NSLocalizedDescriptionKey: String(localized: "Audio processing stalled (buffers waiting: \(lag)), so dictation stopped. Start again.")]
                         )
                         self.recorderLog("watchdog: firing writer.finish(throwing)")
                         await writer.finish(throwing: error)
@@ -698,7 +698,7 @@ final class AudioSegmentRecorder: @unchecked Sendable {
         let inputFrameCount = inputBuffer.frameLength
         guard inputFrameCount > 0 else {
             guard let empty = AVAudioPCMBuffer(pcmFormat: outputFormat, frameCapacity: 1) else {
-                throw NSError(domain: "AudioSegmentRecorder", code: 3, userInfo: [NSLocalizedDescriptionKey: "无法创建输出缓冲区"])
+                throw NSError(domain: "AudioSegmentRecorder", code: 3, userInfo: [NSLocalizedDescriptionKey: String(localized: "Couldn’t create the output buffer")])
             }
             empty.frameLength = 0
             return empty
@@ -709,7 +709,7 @@ final class AudioSegmentRecorder: @unchecked Sendable {
         let capacity = AVAudioFrameCount(max(1, estimated))
 
         guard let outputBuffer = AVAudioPCMBuffer(pcmFormat: outputFormat, frameCapacity: capacity) else {
-            throw NSError(domain: "AudioSegmentRecorder", code: 4, userInfo: [NSLocalizedDescriptionKey: "无法创建输出缓冲区"])
+            throw NSError(domain: "AudioSegmentRecorder", code: 4, userInfo: [NSLocalizedDescriptionKey: String(localized: "Couldn’t create the output buffer")])
         }
 
         let inputState = ConverterInputState(inputBuffer: inputBuffer)
@@ -727,7 +727,7 @@ final class AudioSegmentRecorder: @unchecked Sendable {
         }
 
         if status == .error {
-            throw error ?? NSError(domain: "AudioSegmentRecorder", code: 5, userInfo: [NSLocalizedDescriptionKey: "音频格式转换失败"])
+            throw error ?? NSError(domain: "AudioSegmentRecorder", code: 5, userInfo: [NSLocalizedDescriptionKey: String(localized: "Audio format conversion failed")])
         }
 
         return outputBuffer

@@ -2,12 +2,12 @@ import Foundation
 
 nonisolated enum DictationStyleMode: String, CaseIterable, Sendable {
     case verbatim, polished
-    var title: String { self == .verbatim ? "原话" : "即用" }
+    var title: String { self == .verbatim ? String(localized: "Verbatim") : String(localized: "Polished") }
 }
 
 nonisolated enum PolishedStrategy: String, CaseIterable, Sendable {
     case auto, alwaysChat
-    var title: String { self == .auto ? "自动优先原生" : "始终用 Chat 整理" }
+    var title: String { self == .auto ? String(localized: "Prefer Built-in") : String(localized: "Text Model Only") }
 }
 
 nonisolated enum PolishedPreset: String, CaseIterable, Sendable {
@@ -15,9 +15,9 @@ nonisolated enum PolishedPreset: String, CaseIterable, Sendable {
 
     var title: String {
         switch self {
-        case .general: "通用整理"
-        case .devPrompt: "开发指令"
-        case .notes: "笔记要点"
+        case .general: String(localized: "General Clean-up")
+        case .devPrompt: String(localized: "Developer Instructions")
+        case .notes: String(localized: "Notes")
         }
     }
 

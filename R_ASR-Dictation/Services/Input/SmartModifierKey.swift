@@ -18,18 +18,18 @@ enum SmartModifierKey: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .optionAny: return "Option（左右）"
-        case .leftOption: return "左 Option"
-        case .rightOption: return "右 Option"
-        case .controlAny: return "Control（左右）"
-        case .leftControl: return "左 Control"
-        case .rightControl: return "右 Control"
-        case .commandAny: return "Command（左右）"
-        case .leftCommand: return "左 Command"
-        case .rightCommand: return "右 Command"
-        case .shiftAny: return "Shift（左右）"
-        case .leftShift: return "左 Shift"
-        case .rightShift: return "右 Shift"
+        case .optionAny: return String(localized: "Option (Either Side)")
+        case .leftOption: return String(localized: "Left Option")
+        case .rightOption: return String(localized: "Right Option")
+        case .controlAny: return String(localized: "Control (Either Side)")
+        case .leftControl: return String(localized: "Left Control")
+        case .rightControl: return String(localized: "Right Control")
+        case .commandAny: return String(localized: "Command (Either Side)")
+        case .leftCommand: return String(localized: "Left Command")
+        case .rightCommand: return String(localized: "Right Command")
+        case .shiftAny: return String(localized: "Shift (Either Side)")
+        case .leftShift: return String(localized: "Left Shift")
+        case .rightShift: return String(localized: "Right Shift")
         }
     }
 

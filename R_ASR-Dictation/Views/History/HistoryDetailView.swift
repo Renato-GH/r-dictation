@@ -6,13 +6,13 @@ struct HistoryDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading) {
-                Text(record.fileName ?? "麦克风听写").font(.headline)
+                Text(record.fileName ?? String(localized: "Microphone Dictation")).font(.headline)
                 Text(record.startedAt.formatted()).foregroundStyle(.secondary)
                 if let error = record.error { Text(error) }
-                transcript(record.text, title: record.rawText == nil ? "转写文本" : "整理稿", action: "复制")
+                transcript(record.text, title: record.rawText == nil ? "Transcript" : "Polished Text", action: "Copy")
                 if let raw = record.rawText {
                     Divider()
-                    transcript(raw, title: "原话", action: "复制原话")
+                    transcript(raw, title: "Verbatim", action: "Copy Verbatim")
                 }
             }
             .padding()
@@ -22,7 +22,7 @@ struct HistoryDetailView: View {
         .frame(minWidth: LayoutConstants.enhancementReviewSheetWidth, minHeight: LayoutConstants.enhancementReviewTextMinHeight)
     }
 
-    private func transcript(_ text: String, title: String, action: String) -> some View {
+    private func transcript(_ text: String, title: LocalizedStringKey, action: LocalizedStringKey) -> some View {
         VStack(alignment: .leading) {
             HStack {
                 Text(title).font(.headline)

@@ -50,9 +50,9 @@ nonisolated struct ASRAudioFilePolicy: Sendable {
             minSegmentDuration: 15.0,
             minTailDuration: 5.0
         ),
-        nativeFormatsLabel: "WAV、MP3",
-        limitsLabel: "单段 ≤ 28 秒、≤ 24 MB",
-        behaviorSummary: "原生支持 WAV/MP3；其他格式自动转 WAV，超过 28 秒或 24 MB 自动按停顿切段（每段最长 28 秒）。"
+        nativeFormatsLabel: String(localized: "WAV, MP3"),
+        limitsLabel: String(localized: "≤ 28 seconds and ≤ 24 MB per segment"),
+        behaviorSummary: String(localized: "WAV and MP3 are uploaded as they are; other formats are converted to WAV. Audio over 28 seconds or 24 MB is split at pauses (up to 28 seconds each).")
     )
 
     private static let stepFunPolicy = ASRAudioFilePolicy(
@@ -66,9 +66,9 @@ nonisolated struct ASRAudioFilePolicy: Sendable {
             minSegmentDuration: 15.0,
             minTailDuration: 5.0
         ),
-        nativeFormatsLabel: "WAV、MP3、OGG",
-        limitsLabel: "单段 ≤ 28 秒、≤ 15 MB",
-        behaviorSummary: "原生支持 WAV/MP3/OGG；其他格式自动转 WAV，超过 28 秒或 15 MB 自动按停顿切段（每段最长 28 秒）。"
+        nativeFormatsLabel: String(localized: "WAV, MP3, OGG"),
+        limitsLabel: String(localized: "≤ 28 seconds and ≤ 15 MB per segment"),
+        behaviorSummary: String(localized: "WAV, MP3, and OGG are uploaded as they are; other formats are converted to WAV. Audio over 28 seconds or 15 MB is split at pauses (up to 28 seconds each).")
     )
 
     private static let microsoftPolicy = ASRAudioFilePolicy(
@@ -82,9 +82,9 @@ nonisolated struct ASRAudioFilePolicy: Sendable {
             minSegmentDuration: 1_500.0,
             minTailDuration: 120.0
         ),
-        nativeFormatsLabel: "WAV、MP3、FLAC、OGG",
-        limitsLabel: "官方 < 2 小时 / 250 MB；客户端直传 ≤ 118 分钟 / 240 MB",
-        behaviorSummary: "原生支持 WAV/MP3/FLAC/OGG（不支持 M4A，自动转 WAV）；客户端超 118 分钟或 240 MB 自动按停顿切段（每段最长 30 分钟）。"
+        nativeFormatsLabel: String(localized: "WAV, MP3, FLAC, OGG"),
+        limitsLabel: String(localized: "Provider: < 2 hours / 250 MB. This app: ≤ 118 minutes / 240 MB per upload"),
+        behaviorSummary: String(localized: "WAV, MP3, FLAC, and OGG are uploaded as they are (M4A isn’t supported and is converted to WAV). Audio over 118 minutes or 240 MB is split at pauses (up to 30 minutes each).")
     )
 
     private static let openAIPolicy = ASRAudioFilePolicy(
@@ -98,9 +98,9 @@ nonisolated struct ASRAudioFilePolicy: Sendable {
             minSegmentDuration: 480.0,
             minTailDuration: 60.0
         ),
-        nativeFormatsLabel: "M4A、MP3、MP4、MPEG、MPGA、WAV、FLAC、OGG、WebM",
-        limitsLabel: "单次 ≤ 24 MB（官方 25 MB）；客户端 ≤ 60 分钟",
-        behaviorSummary: "原生支持 M4A/MP3/MP4/MPEG/MPGA/WAV/FLAC/OGG/WebM；其他格式自动转 WAV，超 24 MB 或 60 分钟自动按停顿切段（每段最长 10 分钟）。"
+        nativeFormatsLabel: String(localized: "M4A, MP3, MP4, MPEG, MPGA, WAV, FLAC, OGG, WebM"),
+        limitsLabel: String(localized: "≤ 24 MB per upload (provider limit: 25 MB). This app: ≤ 60 minutes"),
+        behaviorSummary: String(localized: "M4A, MP3, MP4, MPEG, MPGA, WAV, FLAC, OGG, and WebM are uploaded as they are; other formats are converted to WAV. Audio over 24 MB or 60 minutes is split at pauses (up to 10 minutes each).")
     )
 
     private static let googlePolicy = ASRAudioFilePolicy(
@@ -114,9 +114,9 @@ nonisolated struct ASRAudioFilePolicy: Sendable {
             minSegmentDuration: 1_500.0,
             minTailDuration: 120.0
         ),
-        nativeFormatsLabel: "M4A、MP3、MPEG、WAV、AAC、FLAC、OGG、Opus、AIFF、WebM",
-        limitsLabel: "官方 ≤ 8 小时 / 2 GB；> 15 MB 走 Files API；客户端 > 60 分钟按 30 分钟/段保护",
-        behaviorSummary: "原生支持 M4A/MP3/MPEG/WAV/AAC/FLAC/OGG/Opus/AIFF/WebM；≤ 15 MB 使用 inline，> 15 MB 使用 Files API；客户端直传 ≤ 60 分钟，超 60 分钟按每段 30 分钟切段保护。"
+        nativeFormatsLabel: String(localized: "M4A, MP3, MPEG, WAV, AAC, FLAC, OGG, Opus, AIFF, WebM"),
+        limitsLabel: String(localized: "Provider: ≤ 8 hours / 2 GB. Over 15 MB goes through the Files API. This app splits audio over 60 minutes into 30-minute segments"),
+        behaviorSummary: String(localized: "M4A, MP3, MPEG, WAV, AAC, FLAC, OGG, Opus, AIFF, and WebM are uploaded as they are. Files up to 15 MB are sent inline, larger ones through the Files API. Audio over 60 minutes is split into 30-minute segments.")
     )
 
     /// 覆盖全部 5 家 ASR 服务商的策略列表

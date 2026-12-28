@@ -137,11 +137,11 @@ final class TextEnhancementCoordinator: ObservableObject {
     func regenerateEnhancement() {
         guard let state else { return }
         guard let apiKey else {
-            state.errorMessage = "缺少 API Key，请在设置中配置"
+            state.errorMessage = String(localized: "No API key. Add one in Settings.")
             return
         }
         guard let model else {
-            state.errorMessage = "缺少模型信息"
+            state.errorMessage = String(localized: "No model selected")
             return
         }
 
@@ -204,7 +204,7 @@ final class TextEnhancementCoordinator: ObservableObject {
         runningMode = nil
         state?.isGenerating = false
         state?.isRegenerating = false
-        state?.errorMessage = "已停止生成"
+        state?.errorMessage = String(localized: "Stopped generating")
     }
 
     func discard() {
@@ -227,7 +227,7 @@ final class TextEnhancementCoordinator: ObservableObject {
         } else {
             let found = current.range(of: state.originalText)
             guard found.location != NSNotFound else {
-                state.errorMessage = "原文已被修改，无法定位要替换的内容，请复制结果后手动替换"
+                state.errorMessage = String(localized: "The original text has changed, so the part to replace can’t be found. Copy the result and replace it yourself.")
                 return false
             }
             targetRange = found

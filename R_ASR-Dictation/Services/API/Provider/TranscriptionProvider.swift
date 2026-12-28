@@ -14,8 +14,8 @@ enum APIProvider: String, CaseIterable, Codable, Equatable {
 
     var displayName: String {
         switch self {
-        case .zai: return "Z.AI (智谱)"
-        case .stepFun: return "StepFun (阶跃星辰)"
+        case .zai: return String(localized: "Z.AI (Zhipu)")
+        case .stepFun: return String(localized: "StepFun")
         case .deepSeek: return "DeepSeek"
         case .inception: return "Inception"
         case .microsoft: return "Microsoft"
@@ -276,23 +276,23 @@ enum TranscriptionError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .unsupportedFileExtension(let ext):
-            let suffix = ext ?? "未知"
-            return "不支持的音频格式：\(suffix)。请使用当前服务商支持的音频文件格式。"
+            let suffix = ext ?? String(localized: "unknown")
+            return String(localized: "Unsupported audio format: \(suffix). Use a format your current provider supports.")
         case .httpStatus(let code, let body):
             guard !body.isEmpty else {
-                return "请求失败（HTTP \(code)）"
+                return String(localized: "Request failed (HTTP \(code))")
             }
             if let message = Self.extractErrorMessage(from: body) {
                 let normalized = Self.normalizeServerMessage(message)
-                return "请求失败（HTTP \(code)）：\(normalized)"
+                return String(localized: "Request failed (HTTP \(code)): \(normalized)")
             }
-            return "请求失败（HTTP \(code)）：\(body)"
+            return String(localized: "Request failed (HTTP \(code)): \(body)")
         case .malformedResponseBody(let body):
             // HTTP 200 但响应不是预期的 JSON 形状（如网关注入的错误页）
             let preview = String(body.trimmingCharacters(in: .whitespacesAndNewlines).prefix(200))
             return preview.isEmpty
-                ? "服务返回了无法解析的响应内容（HTTP 200 但非预期格式）"
-                : "服务返回了无法解析的响应内容：\(preview)"
+                ? String(localized: "The service returned a response that can’t be parsed (HTTP 200, but not the expected format)")
+                : String(localized: "The service returned a response that can’t be parsed: \(preview)")
         }
     }
 
@@ -324,19 +324,20 @@ enum TranscriptionError: LocalizedError {
 
         if serverText.contains("0-30秒") || serverText.contains("0–30秒") || serverText.contains("时长限制") || serverText.contains("30秒") {
             if let serverCode {
-                return "音频段时长超过 30 秒（\(serverCode)）。请将目标段长调小或停止后继续。"
+                return String(localized: "The audio segment is longer than 30 seconds (\(String(serverCode))). Lower the target segment length, or stop and continue.")
             }
-            return "音频段时长超过 30 秒。请将目标段长调小或停止后继续。"
+            return String(localized: "The audio segment is longer than 30 seconds. Lower the target segment length, or stop and continue.")
         }
 
         if serverText.contains("25MB") || serverText.contains("25 MB") || serverText.contains("文件大小") {
             if let serverCode {
-                return "音频文件大小超出限制（\(serverCode)）。请换更小的文件或压缩后再试。"
+                return String(localized: "The audio file is too large (\(String(serverCode))). Use a smaller file or compress it, then try again.")
             }
-            return "音频文件大小超出限制。请换更小的文件或压缩后再试。"
+            return String(localized: "The audio file is too large. Use a smaller file or compress it, then try again.")
         }
 
-        return message
+        guard parts.count == 2 else { return message }
+        return String(localized: "\(String(parts[0])): \(serverText)")
     }
 }
 
@@ -394,7 +395,7 @@ nonisolated final class EventStreamParser {
         // 不能静默跳过——否则表现为「转写成功但无结果」
         if let streamError = raw.error {
             throw TranscriptionError.malformedResponseBody(
-                "error.code: \(streamError.code ?? "-")，error.message: \(streamError.message ?? "-")"
+                String(localized: "error.code: \(streamError.code ?? "-"), error.message: \(streamError.message ?? "-")")
             )
         }
 
@@ -859,7 +860,7 @@ enum ProviderFactory {
     enum ConfigurationError: LocalizedError {
         case missingAPIKey
 
-        var errorDescription: String? { "缺少 API Key，请在设置中配置" }
+        var errorDescription: String? { String(localized: "No API key. Add one in Settings.") }
     }
 
     static func makeTranscriptionProvider(model: String) throws -> TranscriptionProvider {

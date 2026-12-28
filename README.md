@@ -23,8 +23,8 @@ It is for Mac users who already have, or are willing to get, an API key from one
 
 **Output styles**
 
-- *Verbatim* (原话): the transcript as returned
-- *Polished* (即用): cleaned-up text with a general, developer-instruction or notes preset. The general preset can use the built-in clean-up modes of Google and Microsoft; everything else goes through the text model you selected
+- *Verbatim*: the transcript as returned
+- *Polished*: cleaned-up text with a general, developer-instruction or notes preset. The general preset can use the built-in clean-up modes of Google and Microsoft; everything else goes through the text model you selected
 - When a text model did the polishing, the verbatim version is kept and can be restored or copied
 
 **Audio files**
@@ -61,7 +61,7 @@ Provider documentation: [StepFun](https://platform.stepfun.ai/docs/en/api-refere
 - macOS 27.0 or later
 - Xcode 27 or later (the project targets the macOS 27 SDK and uses Swift 6 language mode)
 - An API key for at least one speech provider, and an internet connection
-- The interface is in Simplified Chinese. Only a few menu items have English translations
+- The interface is available in English and Simplified Chinese and follows your system language. Other languages fall back to English
 
 ## Build from source
 
@@ -86,11 +86,11 @@ macOS ties permissions to the app's signature. If permissions stop working after
 Both are under **System Settings → Privacy & Security**. The app's settings window has shortcuts to them.
 
 - **Microphone**: required for dictation
-- **设备控制和数据访问** (called Accessibility in earlier macOS versions): required for the global key and for pasting into other apps
+- **Device Control and Data Access** (called Accessibility in earlier macOS versions): required for the global key and for pasting into other apps
 
 ## API keys and cost
 
-Enter keys in the app under **设置 → 账户 → API Key 管理** (Settings → Account). They are stored in your macOS Keychain. An environment variable with the key name from the table above also works; the Keychain takes priority.
+Enter keys in the app under **Settings → Account → API Keys**. They are stored in your macOS Keychain. An environment variable with the key name from the table above also works; the Keychain takes priority.
 
 - **Every provider sets its own prices, and you pay them directly.** Dictation, file transcription, polishing, proofreading and rewriting all make API requests. After network errors, rate limiting or server errors, a segment can be attempted automatically up to 30 times
 - **StepFun** requests go to the Step Plan endpoint, which needs a [Step Plan subscription](https://platform.stepfun.ai/docs/en/step-plan/overview). StepFun is the default for both models, so choose other models first if you do not have a plan

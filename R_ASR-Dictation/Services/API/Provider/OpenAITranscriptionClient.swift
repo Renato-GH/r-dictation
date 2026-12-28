@@ -30,7 +30,7 @@ nonisolated struct OpenAITranscriptionClient: TranscriptionProvider {
                     if events.contains(.done) { return }
                 }
                 try parser.finalize()
-                throw TranscriptionError.malformedResponseBody("OpenAI 转写流缺少 transcript.text.done")
+                throw TranscriptionError.malformedResponseBody(String(localized: "The OpenAI transcription stream ended without transcript.text.done"))
             }
         }
 

@@ -55,16 +55,17 @@ nonisolated struct AudioSegmenter: Sendable {
         var errorDescription: String? {
             switch self {
             case .bufferAllocationFailed:
-                return "音频预处理失败：无法分配音频缓冲区"
+                return String(localized: "Couldn’t prepare the audio: no audio buffer could be allocated")
             case .conversionFailed(let error):
-                return "音频预处理失败：音频格式转换出错" + (error.map { "（\($0.localizedDescription)）" } ?? "")
+                guard let error else { return String(localized: "Couldn’t prepare the audio: format conversion failed") }
+                return String(localized: "Couldn’t prepare the audio: format conversion failed (\(error.localizedDescription))")
             case .unsupportedFormat(let ext):
-                let label = ext.isEmpty ? "未知格式" : ".\(ext)"
-                return "不支持的音频格式（\(label)）：当前服务商不原生支持该格式，且系统无法本地解码转换。"
+                let label = ext.isEmpty ? String(localized: "unknown format") : ".\(ext)"
+                return String(localized: "Unsupported audio format (\(label)). Your current provider doesn’t accept it, and macOS can’t decode it for conversion.")
             case .fileTooLargeToSegment(let ext, let maxBytes):
-                let label = ext.isEmpty ? "当前音频文件" : ".\(ext) 文件"
+                let label = ext.isEmpty ? String(localized: "This audio file") : String(localized: "This .\(ext) file")
                 let limitLabel = Self.formatByteLimit(maxBytes)
-                return "\(label)超出单次上传上限（\(limitLabel)），且系统无法本地解码切段，请先转换为 WAV、MP3 或 M4A 后重试。"
+                return String(localized: "\(label) is over the upload limit (\(limitLabel)), and macOS can’t decode it to split it. Convert it to WAV, MP3, or M4A, then try again.")
             }
         }
 

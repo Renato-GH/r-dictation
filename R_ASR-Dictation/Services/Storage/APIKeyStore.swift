@@ -194,6 +194,6 @@ struct KeychainError: LocalizedError {
         if let message = SecCopyErrorMessageString(status, nil) as String? {
             return message
         }
-        return "Keychain 错误（\(status)）"
+        return String(localized: "Keychain error (\(String(status)))")
     }
 }

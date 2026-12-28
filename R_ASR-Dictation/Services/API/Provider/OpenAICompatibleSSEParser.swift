@@ -71,14 +71,14 @@ enum EnhancementStreamError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .emptyInput:
-            return "文本不能为空"
+            return String(localized: "The text can’t be empty")
         case .truncated:
-            return "输出达到最大 Token 上限，结果不完整。可在「设置 > 校对/改写设置」中调大「最大输出 Token」后重新生成"
+            return String(localized: "The output hit the token limit, so the result is incomplete. Raise “Max Output Tokens” in Settings > Account, then regenerate.")
         case .emptyContent(let finishReason):
             if finishReason == "length" {
-                return "模型推理占满了输出 Token，没有返回正文。可调大「最大输出 Token」或降低推理力度后重试"
+                return String(localized: "Reasoning used up all output tokens and no text was returned. Raise “Max Output Tokens” or lower the reasoning effort, then try again.")
             }
-            return "模型没有返回正文，请重试"
+            return String(localized: "The model returned no text. Try again.")
         }
     }
 }
@@ -152,7 +152,7 @@ nonisolated final class OpenAICompatibleSSEParser {
         // 不能静默跳过——否则表现为「生成完成但结果为空」
         if let streamError = chunk.error {
             throw TranscriptionError.malformedResponseBody(
-                "error.code: \(streamError.code ?? "-")，error.message: \(streamError.message ?? "-")"
+                String(localized: "error.code: \(streamError.code ?? "-"), error.message: \(streamError.message ?? "-")")
             )
         }
 
@@ -238,7 +238,7 @@ nonisolated final class OpenAICompatibleSSEParser {
                     if requireCompletion {
                         guard receivedDone || parser.finishReason != nil,
                               parser.finishReason == nil || ["stop", "length"].contains(parser.finishReason) else {
-                            throw TranscriptionError.malformedResponseBody("Chat 整理流未正常完成")
+                            throw TranscriptionError.malformedResponseBody(String(localized: "The polishing stream didn’t finish normally"))
                         }
                     }
                     continuation.yield(.done(accumulated))

@@ -17,21 +17,21 @@ nonisolated enum PrivacyPane: String, CaseIterable, Identifiable, Sendable {
     /// 用户在系统设置里看到的项目名
     var title: String {
         switch self {
-        case .accessibility: "设备控制和数据访问"
-        case .microphone: "麦克风"
+        case .accessibility: String(localized: "Device Control and Data Access")
+        case .microphone: String(localized: "Microphone")
         }
     }
 
     /// 完整的系统设置路径
     var settingsPath: String {
-        "系统设置 → 隐私与安全 → \(title)"
+        String(localized: "System Settings → Privacy & Security → \(title)")
     }
 
     /// 应用为什么需要这项权限
     var purpose: String {
         switch self {
-        case .accessibility: "外部光标插入与全局按键控制"
-        case .microphone: "录音听写"
+        case .accessibility: String(localized: "Typing into other apps and the global key")
+        case .microphone: String(localized: "Recording for dictation")
         }
     }
 
@@ -39,10 +39,9 @@ nonisolated enum PrivacyPane: String, CaseIterable, Identifiable, Sendable {
     var deniedMessage: String {
         switch self {
         case .accessibility:
-            "外部插入未生效：请在 \(settingsPath) 中打开本应用的开关后重试。"
-                + "若列表里已有本应用却仍无效（重装后签名变化会使旧授权失效），请先点「−」移除再重新添加"
+            String(localized: "Nothing was typed into the other app. Turn on this app in \(settingsPath), then try again. If it’s already in the list but still doesn’t work (reinstalling changes the signature, which voids the old permission), remove it with “−” and add it again.")
         case .microphone:
-            "麦克风权限未授权：请在 \(settingsPath) 中允许本应用访问"
+            String(localized: "No microphone permission. Allow this app in \(settingsPath).")
         }
     }
 

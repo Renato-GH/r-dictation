@@ -2,35 +2,3493 @@
   "sourceLanguage" : "en",
   "strings" : {
     "" : {
-
+      "shouldTranslate" : false
     },
-    "%lld dB" : {
-
+    " (segment %lld of %lld)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "（第 %1$lld/%2$lld 段）"
+          }
+        }
+      }
     },
-    "%lld ms" : {
-
+    "%@ The text is saved in History." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 文字已保存在历史记录。"
+          }
+        }
+      }
     },
-    "%lld 秒" : {
-
+    "%@ is over the upload limit (%@), and macOS can’t decode it to split it. Convert it to WAV, MP3, or M4A, then try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@超出单次上传上限（%2$@），且系统无法本地解码切段，请先转换为 WAV、MP3 或 M4A 后重试。"
+          }
+        }
+      }
     },
-    "%lld/%lld 已配置" : {
+    "%@ · %@" : {
+      "shouldTranslate" : false
+    },
+    "%@: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@：%2$@"
+          }
+        }
+      }
+    },
+    "%lld changes" : {
       "localizations" : {
         "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld change"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld changes"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld/%2$lld 已配置"
+            "state" : "translated",
+            "value" : "修改 %lld 处"
+          }
+        }
+      }
+    },
+    "%lld dB" : {
+      "shouldTranslate" : false
+    },
+    "%lld files selected" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld file selected"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld files selected"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已选择 %lld 个文件"
+          }
+        }
+      }
+    },
+    "%lld files selected (click to view)" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld file selected (click to view)"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld files selected (click to view)"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已选择 %lld 个文件 (点击查看)"
+          }
+        }
+      }
+    },
+    "%lld hr" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld小时"
+          }
+        }
+      }
+    },
+    "%lld hr %lld min" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld小时%2$lld分钟"
+          }
+        }
+      }
+    },
+    "%lld min" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld分钟"
+          }
+        }
+      }
+    },
+    "%lld ms" : {
+      "shouldTranslate" : false
+    },
+    "%lld s" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 秒"
+          }
+        }
+      }
+    },
+    "%lld sec" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld秒"
           }
         }
       }
     },
     "%lld%%" : {
-
+      "shouldTranslate" : false
+    },
+    "%lld/%lld set up" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld/%2$lld 已配置"
+          }
+        }
+      }
+    },
+    "(Empty)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(空)"
+          }
+        }
+      }
+    },
+    "2X Large" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "超大"
+          }
+        }
+      }
+    },
+    "3X Large" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最大"
+          }
+        }
+      }
     },
     "API Key" : {
-
+      "shouldTranslate" : false
     },
-    "API Key 管理" : {
-
+    "API Keys" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API Key 管理"
+          }
+        }
+      }
+    },
+    "Accept" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "采纳"
+          }
+        }
+      }
+    },
+    "Account" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "账户"
+          }
+        }
+      }
+    },
+    "Activity" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活跃热力图"
+          }
+        }
+      }
+    },
+    "Add any extra requirements (such as “more formal”). You can also leave this empty." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可输入额外要求（如“语气更正式”），不填也会执行智能改写。"
+          }
+        }
+      }
+    },
+    "Advanced" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高级"
+          }
+        }
+      }
+    },
+    "Allow %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前往授权：%@"
+          }
+        }
+      }
+    },
+    "Allowed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已授权"
+          }
+        }
+      }
+    },
+    "Allow…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "授权…"
+          }
+        }
+      }
+    },
+    "Text Model Only" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "始终用 Chat 整理"
+          }
+        }
+      }
+    },
+    "Appearance" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外观"
+          }
+        }
+      }
+    },
+    "In Other Apps" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外部光标"
+          }
+        }
+      }
+    },
+    "Attempt %lld" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第%lld次"
+          }
+        }
+      }
+    },
+    "Audio File Transcription" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音频文件转写"
+          }
+        }
+      }
+    },
+    "Audio format conversion failed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音频格式转换失败"
+          }
+        }
+      }
+    },
+    "Audio processing stalled (buffers waiting: %llu), so dictation stopped. Start again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音频处理链路停滞（积压 %llu 个缓冲区），本次听写已停止。请重新开始。"
+          }
+        }
+      }
+    },
+    "Prefer Built-in" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动优先原生"
+          }
+        }
+      }
+    },
+    "Azure Speech Endpoint" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Azure Speech 端点"
+          }
+        }
+      }
+    },
+    "Built-in clean-up" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原生精简"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
+        }
+      }
+    },
+    "Can’t access the microphone input" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法访问麦克风输入"
+          }
+        }
+      }
+    },
+    "Can’t find this dictation in the text. Copy the verbatim version from History." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法定位本次听写区间，请从历史记录复制原话。"
+          }
+        }
+      }
+    },
+    "Choose Audio" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择音频"
+          }
+        }
+      }
+    },
+    "Choose Audio Files" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择音频文件"
+          }
+        }
+      }
+    },
+    "Choose at least one audio file first" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先选择至少一个音频文件"
+          }
+        }
+      }
+    },
+    "Clear" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除"
+          }
+        }
+      }
+    },
+    "Clear Azure Speech Endpoint" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除 Azure Speech 端点"
+          }
+        }
+      }
+    },
+    "Clear List" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清空列表"
+          }
+        }
+      }
+    },
+    "Cleared" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已清除"
+          }
+        }
+      }
+    },
+    "Click or drop audio files here" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点击或拖拽音频文件到此处"
+          }
+        }
+      }
+    },
+    "Command (Either Side)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Command（左右）"
+          }
+        }
+      }
+    },
+    "Compare All 5 Providers" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看全部 5 家规格"
+          }
+        }
+      }
+    },
+    "Continue" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "继续"
+          }
+        }
+      }
+    },
+    "Control (Either Side)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control（左右）"
+          }
+        }
+      }
+    },
+    "Copy" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制"
+          }
+        }
+      }
+    },
+    "Copy Verbatim" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制原话"
+          }
+        }
+      }
+    },
+    "Couldn’t create the audio converter" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法创建音频格式转换器"
+          }
+        }
+      }
+    },
+    "Couldn’t create the intermediate mono format" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法创建单声道中间格式"
+          }
+        }
+      }
+    },
+    "Couldn’t create the output audio format" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法创建输出音频格式"
+          }
+        }
+      }
+    },
+    "Couldn’t create the output buffer" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法创建输出缓冲区"
+          }
+        }
+      }
+    },
+    "Couldn’t export: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导出失败：%@"
+          }
+        }
+      }
+    },
+    "Couldn’t prepare the audio: format conversion failed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音频预处理失败：音频格式转换出错"
+          }
+        }
+      }
+    },
+    "Couldn’t prepare the audio: format conversion failed (%@)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音频预处理失败：音频格式转换出错（%@）"
+          }
+        }
+      }
+    },
+    "Couldn’t prepare the audio: no audio buffer could be allocated" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音频预处理失败：无法分配音频缓冲区"
+          }
+        }
+      }
+    },
+    "Couldn’t process %@: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件 %1$@ 处理失败：%2$@"
+          }
+        }
+      }
+    },
+    "Couldn’t save history: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "历史记录保存失败: %@"
+          }
+        }
+      }
+    },
+    "Couldn’t save hotwords: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "热词保存失败: %@"
+          }
+        }
+      }
+    },
+    "Couldn’t send the paste keystroke." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法发送粘贴按键。"
+          }
+        }
+      }
+    },
+    "Create" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建"
+          }
+        }
+      }
+    },
+    "Current" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前"
+          }
+        }
+      }
+    },
+    "Current Set" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前集合"
+          }
+        }
+      }
+    },
+    "Current provider: %@ · %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前服务商：%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "Cut at Pauses" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "静音优先切点"
+          }
+        }
+      }
+    },
+    "Default" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "默认"
+          }
+        }
+      }
+    },
+    "Default Preset" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "默认场景"
+          }
+        }
+      }
+    },
+    "Default Style" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "默认模式"
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除"
+          }
+        }
+      }
+    },
+    "Delete Current Set" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除当前集合"
+          }
+        }
+      }
+    },
+    "Developer Instructions" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开发指令"
+          }
+        }
+      }
+    },
+    "Device Control and Data Access" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设备控制和数据访问"
+          }
+        }
+      }
+    },
+    "Diagnostic Data" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "诊断信息"
+          }
+        }
+      }
+    },
+    "Diagnostic data exported" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已导出诊断信息"
+          }
+        }
+      }
+    },
+    "Diagnostics" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "诊断"
+          }
+        }
+      }
+    },
+    "Dictation" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "听写"
+          }
+        }
+      }
+    },
+    "Diffusion Effect" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "扩散效果"
+          }
+        }
+      }
+    },
+    "Diffusion Effect is on: you’ll see noisy tokens being refined into the final text (these aren’t billed)." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "扩散效果已开启：生成时会展示 noisy tokens 逐步精炼为正确文本的过程（不计费）。"
+          }
+        }
+      }
+    },
+    "Discard" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放弃"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
+          }
+        }
+      }
+    },
+    "Don’t Keep Window on Top" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消置顶"
+          }
+        }
+      }
+    },
+    "Double-tap %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "双击 %@"
+          }
+        }
+      }
+    },
+    "Double-tap %@ to start, and tap %@ once to stop. Or hold %@ while you talk and release it to stop." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "双击 %1$@ 开始；录音中单击 %2$@ 结束；长按 %3$@ 按住说话，松开结束"
+          }
+        }
+      }
+    },
+    "Editor Text Size" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文本框字号"
+          }
+        }
+      }
+    },
+    "End Dictation" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "结束听写"
+          }
+        }
+      }
+    },
+    "Endpoint updated" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "端点已更新"
+          }
+        }
+      }
+    },
+    "Enter Manually" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手动输入"
+          }
+        }
+      }
+    },
+    "Environment variable" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "环境变量"
+          }
+        }
+      }
+    },
+    "Export…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导出..."
+          }
+        }
+      }
+    },
+    "Extra Large" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "很大"
+          }
+        }
+      }
+    },
+    "Extra Small" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "很小"
+          }
+        }
+      }
+    },
+    "Failed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "失败"
+          }
+        }
+      }
+    },
+    "Failure Rate" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "失败概率"
+          }
+        }
+      }
+    },
+    "File:" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件："
+          }
+        }
+      }
+    },
+    "Finishing" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收尾中"
+          }
+        }
+      }
+    },
+    "For GPT-6 Luna, “none” turns thinking off. When it’s on, reasoning and output share the token limit." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPT-6 Luna 可用 none 关闭思考。开启时，推理和正文共用 Token 上限。"
+          }
+        }
+      }
+    },
+    "For debugging only" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅用于调试目的"
+          }
+        }
+      }
+    },
+    "Fri" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "周五"
+          }
+        }
+      }
+    },
+    "Gemini 4 always thinks. Reasoning and output share the token limit, so raise it for long text or higher reasoning effort." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemini 4 始终进行思考。推理和正文共用 Token 上限。长文本或较高推理力度可适当调高上限。"
+          }
+        }
+      }
+    },
+    "General" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通用"
+          }
+        }
+      }
+    },
+    "General Clean-up" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通用整理"
+          }
+        }
+      }
+    },
+    "General Clean-up can use Google’s smart or Microsoft’s clean mode directly. Other presets and speech models use your text model to polish the full text. Choose “Text Model Only” to keep a verbatim version you can restore." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通用整理可直接使用 Google smart 或 Microsoft clean。其他场景和模型使用所选 Chat 整理全文。选择「始终用 Chat 整理」可保留原话供恢复。"
+          }
+        }
+      }
+    },
+    "Generating…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在生成..."
+          }
+        }
+      }
+    },
+    "Google Files API couldn’t process the audio" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google Files API 音频处理失败"
+          }
+        }
+      }
+    },
+    "Google Files API didn’t return a valid x-goog-upload-url" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google Files API 未返回合法的 x-goog-upload-url"
+          }
+        }
+      }
+    },
+    "Google Files API returned a different file name while polling" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google Files API 轮询返回了不同文件名"
+          }
+        }
+      }
+    },
+    "Google Files API returned an invalid file name" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google Files API 返回了非法文件名"
+          }
+        }
+      }
+    },
+    "Google Files API returned an unknown state: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google Files API 返回未知状态：%@"
+          }
+        }
+      }
+    },
+    "Google Files API timed out processing the audio" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google Files API 音频处理超时"
+          }
+        }
+      }
+    },
+    "Helps track down network problems and retries. It contains no transcripts or API keys" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于排查网络波动/重试等问题，不包含转写文本与 API Key"
+          }
+        }
+      }
+    },
+    "High" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高"
+          }
+        }
+      }
+    },
+    "History Details" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "历史详情"
+          }
+        }
+      }
+    },
+    "Hotwords" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "热词"
+          }
+        }
+      }
+    },
+    "Hotwords help with names and special terms" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "热词有助于提高特定名词的识别准确率"
+          }
+        }
+      }
+    },
+    "Idle" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空闲"
+          }
+        }
+      }
+    },
+    "In This App" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用内"
+          }
+        }
+      }
+    },
+    "Insert Text" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字插入位置"
+          }
+        }
+      }
+    },
+    "Instant" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "即时"
+          }
+        }
+      }
+    },
+    "Interface Text Size" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "界面字号"
+          }
+        }
+      }
+    },
+    "Keep Window on Top" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "窗口置顶"
+          }
+        }
+      }
+    },
+    "Kept the verbatim text. Polishing failed: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已保留原话，自动整理失败：%@"
+          }
+        }
+      }
+    },
+    "Key" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "控制按键"
+          }
+        }
+      }
+    },
+    "Keychain (locked)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keychain（需解锁）"
+          }
+        }
+      }
+    },
+    "Keychain error (%@)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keychain 错误（%@）"
+          }
+        }
+      }
+    },
+    "Large" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大"
+          }
+        }
+      }
+    },
+    "Left Command" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "左 Command"
+          }
+        }
+      }
+    },
+    "Left Control" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "左 Control"
+          }
+        }
+      }
+    },
+    "Left Option" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "左 Option"
+          }
+        }
+      }
+    },
+    "Left Shift" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "左 Shift"
+          }
+        }
+      }
+    },
+    "Less" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "少"
+          }
+        }
+      }
+    },
+    "Live Dictation" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实时听写"
+          }
+        }
+      }
+    },
+    "Live Streaming" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实时流式"
+          }
+        }
+      }
+    },
+    "Locked" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需解锁"
+          }
+        }
+      }
+    },
+    "Low" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "低"
+          }
+        }
+      }
+    },
+    "M4A, MP3, MP4, MPEG, MPGA, WAV, FLAC, OGG, WebM" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "M4A、MP3、MP4、MPEG、MPGA、WAV、FLAC、OGG、WebM"
+          }
+        }
+      }
+    },
+    "M4A, MP3, MP4, MPEG, MPGA, WAV, FLAC, OGG, and WebM are uploaded as they are; other formats are converted to WAV. Audio over 24 MB or 60 minutes is split at pauses (up to 10 minutes each)." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原生支持 M4A/MP3/MP4/MPEG/MPGA/WAV/FLAC/OGG/WebM；其他格式自动转 WAV，超 24 MB 或 60 分钟自动按停顿切段（每段最长 10 分钟）。"
+          }
+        }
+      }
+    },
+    "M4A, MP3, MPEG, WAV, AAC, FLAC, OGG, Opus, AIFF, WebM" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "M4A、MP3、MPEG、WAV、AAC、FLAC、OGG、Opus、AIFF、WebM"
+          }
+        }
+      }
+    },
+    "M4A, MP3, MPEG, WAV, AAC, FLAC, OGG, Opus, AIFF, and WebM are uploaded as they are. Files up to 15 MB are sent inline, larger ones through the Files API. Audio over 60 minutes is split into 30-minute segments." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原生支持 M4A/MP3/MPEG/WAV/AAC/FLAC/OGG/Opus/AIFF/WebM；≤ 15 MB 使用 inline，> 15 MB 使用 Files API；客户端直传 ≤ 60 分钟，超 60 分钟按每段 30 分钟切段保护。"
+          }
+        }
+      }
+    },
+    "Magic Border" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "魔幻外框"
+          }
+        }
+      }
+    },
+    "Manage Hotwords" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "热词管理"
+          }
+        }
+      }
+    },
+    "Manage…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "管理..."
+          }
+        }
+      }
+    },
+    "Max" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最高"
+          }
+        }
+      }
+    },
+    "Max Output Tokens" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最大输出 Token"
+          }
+        }
+      }
+    },
+    "Max Output Tokens is 2048 by default." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最大输出 Token 默认 2048。"
+          }
+        }
+      }
+    },
+    "Medium" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中"
+          }
+        }
+      }
+    },
+    "Microphone" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "麦克风"
+          }
+        }
+      }
+    },
+    "Microphone Dictation" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "麦克风听写"
+          }
+        }
+      }
+    },
+    "Model ID" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型 ID"
+          }
+        }
+      }
+    },
+    "Mon" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "周一"
+          }
+        }
+      }
+    },
+    "More" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多"
+          }
+        }
+      }
+    },
+    "Native formats: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原生格式：%@"
+          }
+        }
+      }
+    },
+    "Network Simulation" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "网络模拟"
+          }
+        }
+      }
+    },
+    "New Hotword Set" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新建热词集合"
+          }
+        }
+      }
+    },
+    "New Set" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新建集合"
+          }
+        }
+      }
+    },
+    "No API key" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未设置 Key"
+          }
+        }
+      }
+    },
+    "No API key for the %@ text model. Add one in Settings > Account." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缺少 %@ 的 Chat API Key，请在「设置 > 账户」中配置。"
+          }
+        }
+      }
+    },
+    "No API key. Add one in Settings." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缺少 API Key，请在设置中配置"
+          }
+        }
+      }
+    },
+    "No Records" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂无记录"
+          }
+        }
+      }
+    },
+    "No diagnostic data yet" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂无诊断信息"
+          }
+        }
+      }
+    },
+    "No microphone input detected. Check the input device in System Settings → Sound → Output & Input → Input, and this app’s permission in %@." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未检测到麦克风输入。请检查系统设置 → 声效 → 输出与输入 → 输入中的输入设备，以及 %@ 中本应用的权限。"
+          }
+        }
+      }
+    },
+    "No microphone permission. Allow this app in %@." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "麦克风权限未授权：请在 %@ 中允许本应用访问"
+          }
+        }
+      }
+    },
+    "No model selected" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缺少模型信息"
+          }
+        }
+      }
+    },
+    "No proofreading or rewriting result to show" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂无可展示的校对/改写结果"
+          }
+        }
+      }
+    },
+    "None" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未选择"
+          }
+        }
+      }
+    },
+    "Not set up" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未配置"
+          }
+        }
+      }
+    },
+    "Notes" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "笔记要点"
+          }
+        }
+      }
+    },
+    "Nothing was typed into the other app. Turn on this app in %@, then try again. If it’s already in the list but still doesn’t work (reinstalling changes the signature, which voids the old permission), remove it with “−” and add it again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外部插入未生效：请在 %@ 中打开本应用的开关后重试。若列表里已有本应用却仍无效（重装后签名变化会使旧授权失效），请先点「−」移除再重新添加"
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "确定"
+          }
+        }
+      }
+    },
+    "One word or phrase per line, up to 100. Hotwords help with names and special terms." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每行一个词，总数不超过 100 个。热词有助于提高特定名词的识别准确率。"
+          }
+        }
+      }
+    },
+    "Open Dashboard" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开仪表盘"
+          }
+        }
+      }
+    },
+    "Open Settings" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开设置"
+          }
+        }
+      }
+    },
+    "Option (Either Side)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option（左右）"
+          }
+        }
+      }
+    },
+    "Output Style" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输出风格"
+          }
+        }
+      }
+    },
+    "Placeholder" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "占位"
+          }
+        }
+      }
+    },
+    "Polished" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "即用"
+          }
+        }
+      }
+    },
+    "Polished Text" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "整理稿"
+          }
+        }
+      }
+    },
+    "Polishing" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "整理中"
+          }
+        }
+      }
+    },
+    "Polishing Method" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "即用处理方式"
+          }
+        }
+      }
+    },
+    "Polishing Result" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "整理结果"
+          }
+        }
+      }
+    },
+    "Polishing was canceled." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已取消整理。"
+          }
+        }
+      }
+    },
+    "Preparing file %lld of %lld: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在预处理第 %1$lld/%2$lld 个文件：%3$@"
+          }
+        }
+      }
+    },
+    "Preset" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "场景"
+          }
+        }
+      }
+    },
+    "Proofread" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "校对"
+          }
+        }
+      }
+    },
+    "Proofreading Result" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "校对结果"
+          }
+        }
+      }
+    },
+    "Proofreading and Rewriting" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "校对/改写设置"
+          }
+        }
+      }
+    },
+    "Proofreading…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在校对..."
+          }
+        }
+      }
+    },
+    "Provider" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务商"
+          }
+        }
+      }
+    },
+    "Provider: < 2 hours / 250 MB. This app: ≤ 118 minutes / 240 MB per upload" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "官方 < 2 小时 / 250 MB；客户端直传 ≤ 118 分钟 / 240 MB"
+          }
+        }
+      }
+    },
+    "Provider: ≤ 8 hours / 2 GB. Over 15 MB goes through the Files API. This app splits audio over 60 minutes into 30-minute segments" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "官方 ≤ 8 小时 / 2 GB；> 15 MB 走 Files API；客户端 > 60 分钟按 30 分钟/段保护"
+          }
+        }
+      }
+    },
+    "Queue: %lld" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "队列%lld"
+          }
+        }
+      }
+    },
+    "R_ASR-Dictation" : {
+      "shouldTranslate" : false
+    },
+    "Ready" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "就绪"
+          }
+        }
+      }
+    },
+    "Reasoning Effort" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推理力度"
+          }
+        }
+      }
+    },
+    "Reasoning effort sets how deeply Mercury thinks. “Instant” is fastest, and “High” suits complex text." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推理力度控制 Mercury 模型的思考深度。「即时」最快，「高」适合复杂文本。"
+          }
+        }
+      }
+    },
+    "Reasoning effort sets how deeply the model thinks. “Low” suits simple proofreading, and “High” suits complex text." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推理力度控制模型的思考深度。「低」适合简单校对，「高」适合复杂文本的深度分析。"
+          }
+        }
+      }
+    },
+    "Reasoning used up all output tokens and no text was returned. Raise “Max Output Tokens” or lower the reasoning effort, then try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型推理占满了输出 Token，没有返回正文。可调大「最大输出 Token」或降低推理力度后重试"
+          }
+        }
+      }
+    },
+    "Recognition Mode" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "识别模式"
+          }
+        }
+      }
+    },
+    "Recording" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "录音中"
+          }
+        }
+      }
+    },
+    "Recording Segments" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "录音分段"
+          }
+        }
+      }
+    },
+    "Recording for dictation" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "录音听写"
+          }
+        }
+      }
+    },
+    "Regenerate" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新生成"
+          }
+        }
+      }
+    },
+    "Regenerating…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在重新生成..."
+          }
+        }
+      }
+    },
+    "Regional endpoint" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "区域端点"
+          }
+        }
+      }
+    },
+    "Rename Set" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重命名集合"
+          }
+        }
+      }
+    },
+    "Request failed (HTTP %lld)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请求失败（HTTP %lld）"
+          }
+        }
+      }
+    },
+    "Request failed (HTTP %lld): %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请求失败（HTTP %1$lld）：%2$@"
+          }
+        }
+      }
+    },
+    "Restore Verbatim" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复原话"
+          }
+        }
+      }
+    },
+    "Retrying" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重试中"
+          }
+        }
+      }
+    },
+    "Rewrite" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "改写"
+          }
+        }
+      }
+    },
+    "Rewrite Instructions" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "改写指令"
+          }
+        }
+      }
+    },
+    "Rewriting Result" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "改写结果"
+          }
+        }
+      }
+    },
+    "Rewriting…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在改写..."
+          }
+        }
+      }
+    },
+    "Right Command" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右 Command"
+          }
+        }
+      }
+    },
+    "Right Control" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右 Control"
+          }
+        }
+      }
+    },
+    "Right Option" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右 Option"
+          }
+        }
+      }
+    },
+    "Right Shift" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右 Shift"
+          }
+        }
+      }
+    },
+    "Sat" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "周六"
+          }
+        }
+      }
+    },
+    "Save" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存"
+          }
+        }
+      }
+    },
+    "Save Azure Speech Endpoint" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存 Azure Speech 端点"
+          }
+        }
+      }
+    },
+    "Saved" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已保存"
+          }
+        }
+      }
+    },
+    "Segment %lld" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第%lld段"
+          }
+        }
+      }
+    },
+    "Set" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "集合"
+          }
+        }
+      }
+    },
+    "Set Name" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "集合名称"
+          }
+        }
+      }
+    },
+    "Shift (Either Side)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shift（左右）"
+          }
+        }
+      }
+    },
+    "Shortcut" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快捷键"
+          }
+        }
+      }
+    },
+    "Shortcut off" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未启用快捷键"
+          }
+        }
+      }
+    },
+    "Shortest Pause" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最短静音"
+          }
+        }
+      }
+    },
+    "Silence Level" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "静音阈值"
+          }
+        }
+      }
+    },
+    "Simulate Failures" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启用模拟失败"
+          }
+        }
+      }
+    },
+    "Small" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小"
+          }
+        }
+      }
+    },
+    "Sounds" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提示音"
+          }
+        }
+      }
+    },
+    "Sounds play only when recording starts and stops" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提示音仅在开始录音与停止录音时播放"
+          }
+        }
+      }
+    },
+    "Speech Model" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "听写模型"
+          }
+        }
+      }
+    },
+    "Speech Provider Comparison" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ASR 服务商规格对比"
+          }
+        }
+      }
+    },
+    "Start Dictation" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始听写"
+          }
+        }
+      }
+    },
+    "Start Rewriting" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始改写"
+          }
+        }
+      }
+    },
+    "Start and Stop Sounds" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始/停止提示音"
+          }
+        }
+      }
+    },
+    "Statistics" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "统计"
+          }
+        }
+      }
+    },
+    "Statistics Settings" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "统计参数"
+          }
+        }
+      }
+    },
+    "Status Animation" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "状态动效"
+          }
+        }
+      }
+    },
+    "StepFun" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "StepFun (阶跃星辰)"
+          }
+        }
+      }
+    },
+    "Stop" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止"
+          }
+        }
+      }
+    },
+    "Stop Generating" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止生成"
+          }
+        }
+      }
+    },
+    "Stop this dictation right away, without waiting" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立即停止当前听写任务，不等待"
+          }
+        }
+      }
+    },
+    "Stopped generating" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已停止生成"
+          }
+        }
+      }
+    },
+    "Stopping" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止中"
+          }
+        }
+      }
+    },
+    "Supports .m4a, .mp3, .wav, and other common formats (converted or split automatically when needed)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支持 .m4a、.mp3、.wav 等常见音频格式（非原生或超限自动转码/切段）"
+          }
+        }
+      }
+    },
+    "System Permissions" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系统权限"
+          }
+        }
+      }
+    },
+    "System Settings → Privacy & Security → %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系统设置 → 隐私与安全 → %@"
+          }
+        }
+      }
+    },
+    "Target Length" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目标段长"
+          }
+        }
+      }
+    },
+    "Text Enhancement" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文本增强"
+          }
+        }
+      }
+    },
+    "Text Model" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文本增强模型"
+          }
+        }
+      }
+    },
+    "Text appears after you finish. Less distracting, good for notes" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "说完再出字，适合写笔记，干扰较少"
+          }
+        }
+      }
+    },
+    "Text appears as you speak. Lowest delay, good for most uses" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "边说边出字，适合大多数场景，延迟最低"
+          }
+        }
+      }
+    },
+    "Text model" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat 整理"
+          }
+        }
+      }
+    },
+    "The API key can’t be empty" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API Key 不能为空"
+          }
+        }
+      }
+    },
+    "The Google Files API response has no uri" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google Files API 响应缺少 uri"
+          }
+        }
+      }
+    },
+    "The Google transcription stream ended without interaction.completed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google 转写流缺少 interaction.completed"
+          }
+        }
+      }
+    },
+    "The Microsoft endpoint isn’t valid. In Settings > Account, enter the HTTPS root address of your Azure Speech resource." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Microsoft 端点无效。请在「设置 > 账户」中填写 Azure Speech 资源的 HTTPS 根地址。"
+          }
+        }
+      }
+    },
+    "The OpenAI transcription stream ended without transcript.text.done" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenAI 转写流缺少 transcript.text.done"
+          }
+        }
+      }
+    },
+    "The app you were dictating into can’t be found." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未找到本次听写的外部应用。"
+          }
+        }
+      }
+    },
+    "The audio device changed (for example, headphones were connected or disconnected), so recording stopped. Start again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音频设备已变化（如耳机连接或断开），录音已停止，请重新开始"
+          }
+        }
+      }
+    },
+    "The audio file is too large (%@). Use a smaller file or compress it, then try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音频文件大小超出限制（%@）。请换更小的文件或压缩后再试。"
+          }
+        }
+      }
+    },
+    "The audio file is too large. Use a smaller file or compress it, then try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音频文件大小超出限制。请换更小的文件或压缩后再试。"
+          }
+        }
+      }
+    },
+    "The audio segment is longer than 30 seconds (%@). Lower the target segment length, or stop and continue." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音频段时长超过 30 秒（%@）。请将目标段长调小或停止后继续。"
+          }
+        }
+      }
+    },
+    "The audio segment is longer than 30 seconds. Lower the target segment length, or stop and continue." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音频段时长超过 30 秒。请将目标段长调小或停止后继续。"
+          }
+        }
+      }
+    },
+    "The buffer is full, so recording stopped" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缓冲已满，已停止录音"
+          }
+        }
+      }
+    },
+    "The history file can’t be opened. New history won’t be saved until you reopen the app, so the file isn’t overwritten." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "历史记录文件读取失败，本次运行不会保存历史以免覆盖原文件"
+          }
+        }
+      }
+    },
+    "The history file can’t be parsed. New history won’t be saved until you reopen the app, so the file isn’t overwritten." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "历史记录文件无法解析，本次运行不会保存历史以免覆盖原文件"
+          }
+        }
+      }
+    },
+    "The history file can’t be read. It was kept as %@." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "历史记录文件无法解析，已另存为 %@"
+          }
+        }
+      }
+    },
+    "The model returned no text. Try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型没有返回正文，请重试"
+          }
+        }
+      }
+    },
+    "The original text has changed, so the part to replace can’t be found. Copy the result and replace it yourself." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原文已被修改，无法定位要替换的内容，请复制结果后手动替换"
+          }
+        }
+      }
+    },
+    "The output hit the token limit, so the result is incomplete. Raise “Max Output Tokens” in Settings > Account, then regenerate." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输出达到最大 Token 上限，结果不完整。可在「设置 > 校对/改写设置」中调大「最大输出 Token」后重新生成"
+          }
+        }
+      }
+    },
+    "The polished text was edited or can’t be found. You can click “Copy Verbatim” instead." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "整理稿已被编辑或无法定位，可点「复制原话」。"
+          }
+        }
+      }
+    },
+    "The polishing stream didn’t finish normally" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat 整理流未正常完成"
+          }
+        }
+      }
+    },
+    "The service returned a response that can’t be parsed (HTTP 200, but not the expected format)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务返回了无法解析的响应内容（HTTP 200 但非预期格式）"
+          }
+        }
+      }
+    },
+    "The service returned a response that can’t be parsed: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务返回了无法解析的响应内容：%@"
+          }
+        }
+      }
+    },
+    "The target app didn’t come to the front, so the text can’t be pasted." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目标应用未切到前台，无法粘贴。"
+          }
+        }
+      }
+    },
+    "The text can’t be empty" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文本不能为空"
+          }
+        }
+      }
+    },
+    "There’s no text to process" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有可处理的文本"
+          }
+        }
+      }
+    },
+    "These are in System Settings → Privacy & Security. Reinstalling the app changes its signature. If it’s already on under “%@” but still shows as not allowed, remove the app from that list with “−”, then allow it again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "授权位置：系统设置 → 隐私与安全。重装应用后签名会变化，若「%@」里已打开开关却仍提示未授权，请在该列表中先点「−」移除本应用，再重新授权。"
+          }
+        }
+      }
+    },
+    "Thinking" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "思考模式"
+          }
+        }
+      }
+    },
+    "This .%@ file" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ".%@ 文件"
+          }
+        }
+      }
+    },
+    "This audio file" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前音频文件"
+          }
+        }
+      }
+    },
+    "This has expired. Click “Rewrite” again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已失效，请重新点击「改写」"
+          }
+        }
+      }
+    },
+    "This model always thinks, and that can’t be turned off. Reasoning effort sets how deeply: “Low” responds fastest, and “Max” is the provider’s recommended level for complex text." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该模型始终进行思考，无法关闭。推理力度控制思考深度：「低」响应最快，「最高」为官方推荐档位，适合复杂文本。"
+          }
+        }
+      }
+    },
+    "This record was deleted" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记录已删除"
+          }
+        }
+      }
+    },
+    "This result is AI-generated and can be wrong" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "结果由 AI 生成，可能出错"
+          }
+        }
+      }
+    },
+    "This week: %lld words" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "This week: %lld word"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "This week: %lld words"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本周：%lld字"
+          }
+        }
+      }
+    },
+    "Thu" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "周四"
+          }
+        }
+      }
+    },
+    "Time Saved" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "节省时间"
+          }
+        }
+      }
+    },
+    "Time saved = dictation time × (typing time multiplier − 1)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "节省时间 = 听写时长 × (打字耗时倍率 - 1)"
+          }
+        }
+      }
+    },
+    "Today: %lld words" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Today: %lld word"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Today: %lld words"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日：%lld字"
+          }
+        }
+      }
+    },
+    "Total Words" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "累计字数"
+          }
+        }
+      }
+    },
+    "Total: %lld words" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Total: %lld word"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Total: %lld words"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "累计：%lld字"
+          }
+        }
+      }
+    },
+    "Transcribe" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始转写"
+          }
+        }
+      }
+    },
+    "Transcribing" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "识别中"
+          }
+        }
+      }
+    },
+    "Transcribing file %lld of %lld: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在转写第 %1$lld/%2$lld 个文件：%3$@"
+          }
+        }
+      }
+    },
+    "Transcript" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "转写文本"
+          }
+        }
+      }
+    },
+    "Transcripts and rewrites are AI-generated and can be wrong" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "转写和改写由 AI 生成，可能出错"
+          }
+        }
+      }
+    },
+    "Tries to cut the audio at a pause instead of at a fixed time" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尝试在静音处切分音频，而不是强制按时间切断"
+          }
+        }
+      }
+    },
+    "Tue" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "周二"
+          }
+        }
+      }
+    },
+    "Typing Time Multiplier" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打字耗时倍率"
+          }
+        }
+      }
+    },
+    "Typing into other apps and the global key" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外部光标插入与全局按键控制"
+          }
+        }
+      }
+    },
+    "Unsupported audio format (%@). Your current provider doesn’t accept it, and macOS can’t decode it for conversion." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不支持的音频格式（%@）：当前服务商不原生支持该格式，且系统无法本地解码转换。"
+          }
+        }
+      }
+    },
+    "Unsupported audio format: %@. Use a format your current provider supports." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不支持的音频格式：%@。请使用当前服务商支持的音频文件格式。"
+          }
+        }
+      }
+    },
+    "Upload limit: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "单次上限：%@"
+          }
+        }
+      }
+    },
+    "Uploading" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上传中"
+          }
+        }
+      }
+    },
+    "Use Hotwords" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启用热词"
+          }
+        }
+      }
+    },
+    "Use a Key to Control Dictation" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启用按键控制"
+          }
+        }
+      }
+    },
+    "Used to work out time saved: dictation time × (typing time multiplier − 1)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于计算节省时间：听写时长 x (打字耗时倍率 - 1)"
+          }
+        }
+      }
+    },
+    "Verbatim" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原话"
+          }
+        }
+      }
+    },
+    "View Details" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看详情"
+          }
+        }
+      }
+    },
+    "WAV and MP3 are uploaded as they are; other formats are converted to WAV. Audio over 28 seconds or 24 MB is split at pauses (up to 28 seconds each)." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原生支持 WAV/MP3；其他格式自动转 WAV，超过 28 秒或 24 MB 自动按停顿切段（每段最长 28 秒）。"
+          }
+        }
+      }
+    },
+    "WAV, MP3" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WAV、MP3"
+          }
+        }
+      }
+    },
+    "WAV, MP3, FLAC, OGG" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WAV、MP3、FLAC、OGG"
+          }
+        }
+      }
+    },
+    "WAV, MP3, FLAC, and OGG are uploaded as they are (M4A isn’t supported and is converted to WAV). Audio over 118 minutes or 240 MB is split at pauses (up to 30 minutes each)." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原生支持 WAV/MP3/FLAC/OGG（不支持 M4A，自动转 WAV）；客户端超 118 分钟或 240 MB 自动按停顿切段（每段最长 30 分钟）。"
+          }
+        }
+      }
+    },
+    "WAV, MP3, OGG" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WAV、MP3、OGG"
+          }
+        }
+      }
+    },
+    "WAV, MP3, and OGG are uploaded as they are; other formats are converted to WAV. Audio over 28 seconds or 15 MB is split at pauses (up to 28 seconds each)." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原生支持 WAV/MP3/OGG；其他格式自动转 WAV，超过 28 秒或 15 MB 自动按停顿切段（每段最长 28 秒）。"
+          }
+        }
+      }
+    },
+    "WPM: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WPM：%@"
+          }
+        }
+      }
+    },
+    "Waiting for You" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待处理"
+          }
+        }
+      }
+    },
+    "Wed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "周三"
+          }
+        }
+      }
+    },
+    "Whole Segment" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "整句生成"
+          }
+        }
+      }
+    },
+    "Window" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "窗口与行为"
+          }
+        }
+      }
+    },
+    "With Thinking on, DeepSeek reasons before it returns a result. Reasoning effort sets how deeply it thinks." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启思考模式后，DeepSeek 会先进行推理再输出结果。推理力度控制思考深度。"
+          }
+        }
+      }
+    },
+    "With Thinking on, the model reasons before it returns a result. This suits complex text, but it’s slower and uses more tokens." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启思考模式后，模型会先进行推理分析，再输出校对结果。适合复杂文本，但响应更慢且消耗更多 Token。"
+          }
+        }
+      }
+    },
+    "Words This Week" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本周字数"
+          }
+        }
+      }
+    },
+    "Words Today" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日字数"
+          }
+        }
+      }
+    },
+    "Words in %@: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@年共%2$@字"
+          }
+        }
+      }
+    },
+    "Words on %@: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@：%2$@ 字"
+          }
+        }
+      }
+    },
+    "You can choose several files at once" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支持多文件批量选择"
+          }
+        }
+      }
+    },
+    "You can enter another model ID and choose its provider, which sets the endpoint and API key. The default is StepFun." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支持手动输入自定义模型 ID 并选择其所属服务商（决定接口与 API Key），未选择时默认 StepFun (阶跃星辰)。"
+          }
+        }
+      }
+    },
+    "Z.AI (Zhipu)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z.AI (智谱)"
+          }
+        }
+      }
     },
     "dashboard.title" : {
       "localizations" : {
@@ -47,6 +3505,19 @@
           }
         }
       }
+    },
+    "error.code: %@, error.message: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "error.code: %1$@，error.message: %2$@"
+          }
+        }
+      }
+    },
+    "https://" : {
+      "shouldTranslate" : false
     },
     "menu.history" : {
       "localizations" : {
@@ -96,22 +3567,6 @@
         }
       }
     },
-    "menu.quit" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quit R_ASR-Dictation"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "退出 R_ASR-Dictation"
-          }
-        }
-      }
-    },
     "menu.quickStats" : {
       "localizations" : {
         "en" : {
@@ -124,6 +3579,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "快速概览"
+          }
+        }
+      }
+    },
+    "menu.quit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit R_ASR-Dictation"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出 R_ASR-Dictation"
           }
         }
       }
@@ -160,417 +3631,55 @@
         }
       }
     },
-    "R_ASR-Dictation" : {
-
-    },
-    "WPM：%@" : {
-
-    },
-    "中" : {
-
-    },
-    "仅用于调试目的" : {
-
-    },
-    "今日：%lld字" : {
-
-    },
-    "低" : {
-
-    },
-    "保存" : {
-
-    },
-    "修改 %lld 处" : {
-
-    },
-    "停止" : {
-
-    },
-    "停止生成" : {
-
-    },
-    "关闭" : {
-
-    },
-    "最大输出 Token" : {
-
-    },
-    "最大输出 Token 限制 AI 回复长度，仅作为费用保护上限，实际回复可能更短。默认 2048 约等于 1000 个中文字符。" : {
-
-    },
-    "最短静音" : {
-
-    },
-    "最高" : {
-
-    },
-    "创建" : {
-
-    },
-    "删除" : {
-
-    },
-    "删除当前集合" : {
-
-    },
-    "占位" : {
-
-    },
-    "即时" : {
-
-    },
-    "双击 %@ 开始；录音中单击 %@ 结束；长按 %@ 按住说话，松开结束" : {
+    "unknown" : {
       "localizations" : {
-        "en" : {
+        "zh-Hans" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "双击 %1$@ 开始；录音中单击 %2$@ 结束；长按 %3$@ 按住说话，松开结束"
+            "state" : "translated",
+            "value" : "未知"
           }
         }
       }
     },
-    "取消" : {
-
-    },
-    "取消置顶" : {
-
-    },
-    "可输入额外要求（如“语气更正式”），不填也会执行智能改写。" : {
-
-    },
-    "听写" : {
-
-    },
-    "听写模型" : {
-
-    },
-    "启用按键控制" : {
-
-    },
-    "启用模拟失败" : {
-
-    },
-    "启用热词" : {
-
-    },
-    "复制" : {
-
-    },
-    "外观" : {
-
-    },
-    "多" : {
-
-    },
-    "失败概率" : {
-
-    },
-    "完成" : {
-
-    },
-    "实时听写" : {
-
-    },
-    "导出..." : {
-
-    },
-    "导出结果..." : {
-
-    },
-    "少" : {
-
-    },
-    "尝试在静音处切分音频，而不是强制按时间切断" : {
-
-    },
-    "已选择 %lld 个文件" : {
-
-    },
-    "已选择 %lld 个文件 (点击查看)" : {
-
-    },
-    "开启思考模式后，DeepSeek 会先进行推理再输出结果。推理力度控制思考深度。" : {
-
-    },
-    "开启思考模式后，模型会先进行推理分析，再输出校对结果。适合复杂文本，但响应更慢且消耗更多 Token。" : {
-
-    },
-    "开始/停止提示音" : {
-
-    },
-    "开始听写" : {
-
-    },
-    "开始处理" : {
-
-    },
-    "开始改写" : {
-
-    },
-    "开始转写" : {
-
-    },
-    "当前集合" : {
-
-    },
-    "录音分段" : {
-
-    },
-    "快捷键" : {
-
-    },
-    "思考模式" : {
-
-    },
-    "手动输入" : {
-
-    },
-    "打字耗时倍率" : {
-
-    },
-    "打开仪表盘" : {
-
-    },
-    "打开设置" : {
-
-    },
-    "扩散效果" : {
-
-    },
-    "扩散效果已开启：生成时会展示 noisy tokens 逐步精炼为正确文本的过程（不计费）。" : {
-
-    },
-    "批量转写" : {
-
-    },
-    "拖入文件或点击添加" : {
-
-    },
-    "控制按键" : {
-
-    },
-    "推理力度" : {
-
-    },
-    "推理力度控制 Mercury 模型的思考深度。「即时」最快，「高」适合复杂文本。" : {
-
-    },
-    "推理力度控制模型的思考深度。「低」适合简单校对，「高」适合复杂文本的深度分析。" : {
-
-    },
-    "提示音" : {
-
-    },
-    "提示音仅在开始录音与停止录音时播放" : {
-
-    },
-    "支持 .mp3, .wav (<=25MB, <=30s)" : {
-
-    },
-    "支持多文件批量选择" : {
-
-    },
-    "支持手动输入自定义模型 ID 并选择其所属服务商（决定接口与 API Key），未选择时默认 StepFun (阶跃星辰)。" : {
-
-    },
-    "改写" : {
-
-    },
-    "改写指令" : {
-
-    },
-    "放弃" : {
-
-    },
-    "文件：" : {
-
-    },
-    "文字插入位置" : {
-
-    },
-    "文本增强" : {
-
-    },
-    "文本增强模型" : {
-
-    },
-    "文本框字号" : {
-
-    },
-    "新建热词集合" : {
-
-    },
-    "新建集合" : {
-
-    },
-    "暂无可展示的校对/改写结果" : {
-
-    },
-    "暂无记录" : {
-
-    },
-    "服务商" : {
-
-    },
-    "未选择" : {
-
-    },
-    "本周：%lld字" : {
-
-    },
-    "校对" : {
-
-    },
-    "校对/改写设置" : {
-
-    },
-    "模型 ID" : {
-
-    },
-    "正在生成..." : {
-
-    },
-    "正在重新生成..." : {
-
-    },
-    "每行一个词，总数不超过 100 个。热词有助于提高特定名词的识别准确率。" : {
-
-    },
-    "活跃热力图" : {
-
-    },
-    "添加文件..." : {
-
-    },
-    "清空列表" : {
-
-    },
-    "清除" : {
-
-    },
-    "点击或拖拽文件到此处" : {
-
-    },
-    "热词" : {
-
-    },
-    "热词有助于提高特定名词的识别准确率" : {
-
-    },
-    "热词管理" : {
-
-    },
-    "状态动效" : {
-
-    },
-    "用于排查网络波动/重试等问题，不包含转写文本与 API Key" : {
-
-    },
-    "用于计算节省时间：听写时长 x (打字耗时倍率 - 1)" : {
-
-    },
-    "界面字号" : {
-
-    },
-    "目标段长" : {
-
-    },
-    "确定" : {
-
-    },
-    "窗口与行为" : {
-
-    },
-    "窗口置顶" : {
-
-    },
-    "立即停止当前听写任务，不等待" : {
-
-    },
-    "等待" : {
-
-    },
-    "管理..." : {
-
-    },
-    "累计：%lld字" : {
-
-    },
-    "结束听写" : {
-
-    },
-    "统计" : {
-
-    },
-    "统计参数" : {
-
-    },
-    "继续" : {
-
-    },
-    "网络模拟" : {
-
-    },
-    "节省时间 = 听写时长 × (打字耗时倍率 - 1)" : {
-
-    },
-    "识别模式" : {
-
-    },
-    "诊断" : {
-
-    },
-    "诊断信息" : {
-
-    },
-    "该模型始终进行思考，无法关闭。推理力度控制思考深度：「低」响应最快，「最高」为官方推荐档位，适合复杂文本。" : {
-
-    },
-    "账户" : {
-
-    },
-    "选择音频" : {
-
-    },
-    "选择音频文件" : {
-
-    },
-    "通用" : {
-
-    },
-    "采纳" : {
-
-    },
-    "重命名集合" : {
-
-    },
-    "重新生成" : {
-
-    },
-    "集合" : {
-
-    },
-    "集合名称" : {
-
-    },
-    "静音优先切点" : {
-
-    },
-    "静音阈值" : {
-
-    },
-    "音频文件转写" : {
-
-    },
-    "高" : {
-
-    },
-    "高级" : {
-
-    },
-    "魔幻外框" : {
-
+    "unknown format" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未知格式"
+          }
+        }
+      }
+    },
+    "≤ 24 MB per upload (provider limit: 25 MB). This app: ≤ 60 minutes" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "单次 ≤ 24 MB（官方 25 MB）；客户端 ≤ 60 分钟"
+          }
+        }
+      }
+    },
+    "≤ 28 seconds and ≤ 15 MB per segment" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "单段 ≤ 28 秒、≤ 15 MB"
+          }
+        }
+      }
+    },
+    "≤ 28 seconds and ≤ 24 MB per segment" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "单段 ≤ 28 秒、≤ 24 MB"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -1,5 +1,14 @@
 import SwiftUI
 
+/// 日期文字跟随界面语言（系统语言没有对应翻译时，界面和日期都用英文），日月顺序跟随地区
+private let heatmapLocale: Locale = {
+    var components = Locale.Components(locale: .current)
+    components.languageComponents = Locale.Language.Components(
+        identifier: Bundle.main.preferredLocalizations.first ?? "en"
+    )
+    return Locale(components: components)
+}()
+
 struct HeatmapView: View {
     let records: [TranscriptionRecord]
     let years: [Int]
@@ -8,6 +17,7 @@ struct HeatmapView: View {
     private var calendar: Calendar {
         var calendar = Calendar(identifier: .gregorian)
         calendar.firstWeekday = 1
+        calendar.locale = heatmapLocale
         return calendar
     }
 
@@ -18,7 +28,7 @@ struct HeatmapView: View {
 
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text(verbatim: "\(year)年共\(grid.totalContributions)字")
+                Text("Words in \(String(year)): \(String(grid.totalContributions))")
                     .font(.subheadline.weight(.semibold))
                 Spacer()
                 HeatmapLegend(maxValue: grid.maxValue)
@@ -89,13 +99,13 @@ private struct HeatmapMonthAxis: View {
             guard let firstInWeek = weeks[index].first(where: { $0 >= yearStart && $0 <= yearEnd }) else { continue }
             let month = calendar.component(.month, from: firstInWeek)
             if index == 0 {
-                markers.append((CGFloat(index) * columnWidth, "\(month)月"))
+                markers.append((CGFloat(index) * columnWidth, calendar.shortStandaloneMonthSymbols[month - 1]))
                 continue
             }
             guard let prevFirstInWeek = weeks[index - 1].first(where: { $0 >= yearStart && $0 <= yearEnd }) else { continue }
             let prevMonth = calendar.component(.month, from: prevFirstInWeek)
             if month != prevMonth {
-                markers.append((CGFloat(index) * columnWidth, "\(month)月"))
+                markers.append((CGFloat(index) * columnWidth, calendar.shortStandaloneMonthSymbols[month - 1]))
             }
         }
 
@@ -112,8 +122,8 @@ private struct HeatmapCell: View {
     /// 热力图约 370 格/帧，DateFormatter 创建成本高，必须缓存复用
     private static let tooltipDateFormatter: DateFormatter = {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "zh_CN")
-        formatter.dateFormat = "yyyy年M月d日"
+        formatter.locale = heatmapLocale
+        formatter.setLocalizedDateFormatFromTemplate("yMMMd")
         return formatter
     }()
 
@@ -140,7 +150,7 @@ private struct HeatmapCell: View {
 
     private var tooltipText: String {
         guard isInYear else { return "" }
-        return "\(Self.tooltipDateFormatter.string(from: day))：\(value) 字"
+        return String(localized: "Words on \(Self.tooltipDateFormatter.string(from: day)): \(String(value))")
     }
 }
 
@@ -149,7 +159,7 @@ private struct HeatmapLegend: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            Text("少")
+            Text("Less")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
             ForEach(0..<5, id: \.self) { i in
@@ -157,7 +167,7 @@ private struct HeatmapLegend: View {
                     .fill(color(for: i))
                     .frame(width: LayoutConstants.heatmapCellSize, height: LayoutConstants.heatmapCellSize)
             }
-            Text("多")
+            Text("More")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }
@@ -191,9 +201,9 @@ private struct HeatmapWeekdayAxis: View {
     private var weekdayLabels: [String] {
         let firstRowIsMonday = firstWeekday == 2
         if firstRowIsMonday {
-            return ["", "周二", "", "周四", "", "周六", ""]
+            return ["", String(localized: "Tue"), "", String(localized: "Thu"), "", String(localized: "Sat"), ""]
         }
-        return ["", "周一", "", "周三", "", "周五", ""]
+        return ["", String(localized: "Mon"), "", String(localized: "Wed"), "", String(localized: "Fri"), ""]
     }
 }
 

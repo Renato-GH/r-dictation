@@ -83,7 +83,7 @@ private enum ClientError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .emptyContent:
-            return "文本不能为空"
+            return String(localized: "The text can’t be empty")
         }
     }
 }

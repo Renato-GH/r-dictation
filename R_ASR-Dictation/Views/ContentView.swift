@@ -18,7 +18,7 @@ private extension ContentView {
             }
             .toggleStyle(.button)
             .buttonStyle(.borderless)
-            .help(windowAlwaysOnTopEnabled ? "取消置顶" : "窗口置顶")
+            .help(windowAlwaysOnTopEnabled ? "Don’t Keep Window on Top" : "Keep Window on Top")
             
             Spacer()
             
@@ -55,11 +55,11 @@ private extension ContentView {
                     .foregroundStyle(.red)
                     .font(uiFont)
                     .contextMenu {
-                        Button("复制") { PasteService.copyToPasteboard(errorMessage) }
+                        Button("Copy") { PasteService.copyToPasteboard(errorMessage) }
                     }
 
                 if let pane = dictation.permissionIssue {
-                    Button("前往授权：\(pane.title)") {
+                    Button("Allow \(pane.title)") {
                         pane.requestAuthorization()
                     }
                     .font(uiFont)
@@ -71,7 +71,7 @@ private extension ContentView {
                     .foregroundStyle(.red)
                     .font(uiFont)
                     .contextMenu {
-                        Button("复制") { PasteService.copyToPasteboard(enhancementErrorMessage) }
+                        Button("Copy") { PasteService.copyToPasteboard(enhancementErrorMessage) }
                     }
             }
 
@@ -85,7 +85,7 @@ private extension ContentView {
             GroupBox {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Text("实时听写")
+                        Text("Live Dictation")
                             .font(uiFont)
                         Text(hotkeyDisplayText)
                             .foregroundStyle(.secondary)
@@ -97,7 +97,7 @@ private extension ContentView {
                         }
                         .pointingHandCursor()
                         .buttonStyle(.borderless)
-                        .help("打开仪表盘")
+                        .help("Open Dashboard")
                         Button(action: {
                             settingsSelectedTabRaw = SettingsTab.dictation.rawValue
                             openSettings()
@@ -107,14 +107,14 @@ private extension ContentView {
                         }
                         .pointingHandCursor()
                         .buttonStyle(.borderless)
-                        .help("打开设置")
+                        .help("Open Settings")
                     }
 
                     HStack(spacing: 8) {
                         Button(action: {
                             dictation.startMicrophoneDictation()
                         }) {
-                            Text("开始听写")
+                            Text("Start Dictation")
                                 .font(uiFont)
                         }
                         .pointingHandCursor()
@@ -124,7 +124,7 @@ private extension ContentView {
                         Button(action: {
                             dictation.stopMicrophoneDictation()
                         }) {
-                            Text("结束听写")
+                            Text("End Dictation")
                                 .font(uiFont)
                         }
                         .pointingHandCursor()
@@ -134,18 +134,18 @@ private extension ContentView {
                         Button(action: {
                             dictation.terminateMicrophoneDictation()
                         }) {
-                            Text("停止")
+                            Text("Stop")
                                 .font(uiFont)
                         }
                         .pointingHandCursor()
                         .buttonStyle(.bordered)
                         .disabled(!dictation.isMicrophoneActive)
-                        .help("立即停止当前听写任务，不等待")
+                        .help("Stop this dictation right away, without waiting")
 
                         Spacer()
                     }
 
-                    Picker("输出风格", selection: $styleMode) {
+                    Picker("Output Style", selection: $styleMode) {
                         ForEach(DictationStyleMode.allCases, id: \.self) { Text($0.title).tag($0) }
                     }
                     .labelsHidden()
@@ -155,13 +155,13 @@ private extension ContentView {
 
                     if styleMode == .polished {
                         HStack {
-                            Picker("场景", selection: $preset) {
+                            Picker("Preset", selection: $preset) {
                                 ForEach(PolishedPreset.allCases, id: \.self) { Text($0.title).tag($0) }
                             }
                             .labelsHidden()
                             .disabled(dictation.isMicrophoneActive || dictation.isFileTranscriptionActive)
                             Text(DictationRoute.resolve(mode: styleMode, preset: preset, strategy: strategy,
-                                                        model: selectedASRModel) == .native ? "原生精简" : "Chat 整理")
+                                                        model: selectedASRModel) == .native ? "Built-in clean-up" : "Text model")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
@@ -169,9 +169,9 @@ private extension ContentView {
                     }
 
                     HStack {
-                        Toggle("热词", isOn: $hotwordsStore.isEnabled)
+                        Toggle("Hotwords", isOn: $hotwordsStore.isEnabled)
                             .font(uiFont)
-                        Picker("集合", selection: $hotwordsStore.selectedSetName) {
+                        Picker("Set", selection: $hotwordsStore.selectedSetName) {
                             ForEach(hotwordsStore.allSetNames, id: \.self) { name in
                                 Text(name).tag(name)
                                     .font(uiFont)
@@ -190,7 +190,7 @@ private extension ContentView {
                                     await dictation.resolveFailureDecision(.continueSkipSegment)
                                 }
                             }) {
-                                Text("继续")
+                                Text("Continue")
                                     .font(uiFont)
                             }
                             .pointingHandCursor()
@@ -201,7 +201,7 @@ private extension ContentView {
                                     await dictation.resolveFailureDecision(.stop)
                                 }
                             }) {
-                                Text("停止")
+                                Text("Stop")
                                     .font(uiFont)
                             }
                             .pointingHandCursor()
@@ -217,7 +217,7 @@ private extension ContentView {
             GroupBox {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Text("音频文件转写")
+                        Text("Audio File Transcription")
                             .font(uiFont)
                         Spacer()
                     }
@@ -226,7 +226,7 @@ private extension ContentView {
                         Button(action: {
                             isFileSelectionSheetPresented = true
                         }) {
-                            Text("选择音频")
+                            Text("Choose Audio")
                                 .font(uiFont)
                         }
                         .pointingHandCursor()
@@ -235,7 +235,7 @@ private extension ContentView {
                         Button(action: {
                             startTranscription()
                         }) {
-                            Text("开始转写")
+                            Text("Transcribe")
                                 .font(uiFont)
                         }
                         .pointingHandCursor()
@@ -245,7 +245,7 @@ private extension ContentView {
                         Button(action: {
                             stopTranscription()
                         }) {
-                            Text("停止")
+                            Text("Stop")
                                 .font(uiFont)
                         }
                         .pointingHandCursor()
@@ -256,12 +256,12 @@ private extension ContentView {
                     }
 
                     HStack {
-                        Text("文件：")
+                        Text("File:")
                             .foregroundStyle(.secondary)
                             .font(uiFont)
 
                         if selectedFileURLs.isEmpty {
-                            Text("未选择")
+                            Text("None")
                                 .font(uiFont)
                         } else if selectedFileURLs.count == 1 {
                             Text(selectedFileURLs[0].lastPathComponent)
@@ -269,7 +269,7 @@ private extension ContentView {
                                 .truncationMode(.middle)
                                 .font(uiFont)
                         } else {
-                            Text("已选择 \(selectedFileURLs.count) 个文件 (点击查看)")
+                            Text("\(selectedFileURLs.count) files selected (click to view)")
                                 .font(uiFont)
                                 .onTapGesture {
                                     isFileSelectionSheetPresented = true
@@ -306,7 +306,7 @@ private extension ContentView {
                 Button(action: {
                     startProofread()
                 }) {
-                    Text("校对")
+                    Text("Proofread")
                         .font(uiFont)
                 }
                 .pointingHandCursor()
@@ -316,7 +316,7 @@ private extension ContentView {
                 Button(action: {
                     prepareRewrite()
                 }) {
-                    Text("改写")
+                    Text("Rewrite")
                         .font(uiFont)
                 }
                 .pointingHandCursor()
@@ -324,8 +324,8 @@ private extension ContentView {
                 .disabled(isEnhancementRunning || dictation.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
                 if let snapshot = dictation.lastPolishedSession {
-                    Button("恢复原话") { dictation.restoreLastPolishedSession() }
-                    Button("复制原话") { PasteService.copyToPasteboard(snapshot.rawText) }
+                    Button("Restore Verbatim") { dictation.restoreLastPolishedSession() }
+                    Button("Copy Verbatim") { PasteService.copyToPasteboard(snapshot.rawText) }
                 }
 
                 Button(action: {
@@ -333,7 +333,7 @@ private extension ContentView {
                     pasteboard.clearContents()
                     pasteboard.setString(dictation.text, forType: .string)
                 }) {
-                    Text("复制")
+                    Text("Copy")
                         .font(uiFont)
                 }
                 .pointingHandCursor()
@@ -380,13 +380,13 @@ private enum DynamicTypeChoice: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .xSmall: "很小"
-        case .small: "小"
-        case .medium: "中"
-        case .large: "大"
-        case .xLarge: "很大"
-        case .xxLarge: "超大"
-        case .xxxLarge: "最大"
+        case .xSmall: String(localized: "Extra Small")
+        case .small: String(localized: "Small")
+        case .medium: String(localized: "Medium")
+        case .large: String(localized: "Large")
+        case .xLarge: String(localized: "Extra Large")
+        case .xxLarge: String(localized: "2X Large")
+        case .xxxLarge: String(localized: "3X Large")
         }
     }
 
@@ -409,7 +409,7 @@ struct ContentView: View {
     @State private var transcriptionTask: Task<Void, Never>?
     /// 当前文件转写任务的代号：停止后立刻重新开始时，旧任务异步收尾不能清掉新任务的句柄
     @State private var transcriptionRunID: UUID?
-    @State private var apiKeyStatusText: String = "未设置 Key"
+    @State private var apiKeyStatusText: String = String(localized: "No API key")
     @FocusState private var isEditorFocused: Bool
     @State private var selectedEditorRange: NSRange = NSRange(location: 0, length: 0)
     @State private var enhancementErrorMessage: String?
@@ -490,21 +490,21 @@ struct ContentView: View {
 
     private var hotkeyDisplayText: String {
         if smartOptionKeyEnabled {
-            return "双击 \(smartModifierKey.title)"
+            return String(localized: "Double-tap \(smartModifierKey.title)")
         } else {
-            return "未启用快捷键"
+            return String(localized: "Shortcut off")
         }
     }
 
     private var enhancementRunningText: String? {
         if let mode = enhancementCoordinator.runningMode {
-            return mode == .proofread ? "正在校对..." : "正在改写..."
+            return mode == .proofread ? String(localized: "Proofreading…") : String(localized: "Rewriting…")
         }
         if enhancementCoordinator.state?.isRegenerating == true {
-            return "正在重新生成..."
+            return String(localized: "Regenerating…")
         }
         if enhancementCoordinator.state?.isGenerating == true {
-            return "正在生成..."
+            return String(localized: "Generating…")
         }
         return nil
     }
@@ -577,7 +577,7 @@ struct ContentView: View {
                 
                 editorView
 
-                Text("转写和改写由 AI 生成，可能出错")
+                Text("Transcripts and rewrites are AI-generated and can be wrong")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -703,7 +703,7 @@ struct ContentView: View {
 
         if selectedFileURLs.isEmpty {
             dictation.status = .failed
-            dictation.errorMessage = "请先选择至少一个音频文件"
+            dictation.errorMessage = String(localized: "Choose at least one audio file first")
             return
         }
 
@@ -757,7 +757,7 @@ struct ContentView: View {
                 
                 await MainActor.run {
                     dictation.status = .recognizing
-                    dictation.micInfoText = "正在预处理第 \(index + 1)/\(files.count) 个文件：\(fileName)"
+                    dictation.micInfoText = String(localized: "Preparing file \(index + 1) of \(files.count): \(fileName)")
                 }
 
                 // 按当前服务商策略决定直传、单文件转码或按停顿切段；段与段之间音频不重叠，文本直接顺接
@@ -773,7 +773,7 @@ struct ContentView: View {
                     let errorText = error.localizedDescription
                     await MainActor.run {
                         dictation.status = .failed
-                        dictation.errorMessage = "文件 \(fileName) 处理失败：\(errorText)"
+                        dictation.errorMessage = String(localized: "Couldn’t process \(fileName): \(errorText)")
                     }
                     fileOutcome = .failed
                     fileError = errorText
@@ -782,7 +782,7 @@ struct ContentView: View {
                 if !Task.isCancelled, fileOutcome == .success, segmentURLs.count == 1 {
                     await MainActor.run {
                         dictation.status = .recognizing
-                        dictation.micInfoText = "正在转写第 \(index + 1)/\(files.count) 个文件：\(fileName)"
+                        dictation.micInfoText = String(localized: "Transcribing file \(index + 1) of \(files.count): \(fileName)")
                     }
                 }
 
@@ -790,10 +790,10 @@ struct ContentView: View {
                     if Task.isCancelled || fileOutcome == .failed { break }
                     let isSegmented = segmentURLs.count > 1
                     let diagnosticSegmentIndex: Int? = isSegmented ? segmentIndex : nil
-                    let segmentLabel = isSegmented ? "（第 \(segmentIndex + 1)/\(segmentURLs.count) 段）" : ""
+                    let segmentLabel = isSegmented ? String(localized: " (segment \(segmentIndex + 1) of \(segmentURLs.count))") : ""
                     if isSegmented {
                         await MainActor.run {
-                            dictation.micInfoText = "正在转写第 \(index + 1)/\(files.count) 个文件：\(fileName)\(segmentLabel)"
+                            dictation.micInfoText = String(localized: "Transcribing file \(index + 1) of \(files.count): \(fileName + segmentLabel)")
                         }
                     }
                     var currentSegmentText = ""
@@ -908,7 +908,7 @@ struct ContentView: View {
                             } else {
                                 await MainActor.run {
                                     dictation.status = .failed
-                                    dictation.errorMessage = "文件 \(fileName)\(segmentLabel) 处理失败：\(errorText)"
+                                    dictation.errorMessage = String(localized: "Couldn’t process \(fileName + segmentLabel): \(errorText)")
                                 }
                                 fileOutcome = .failed
                                 fileError = errorText
@@ -926,8 +926,8 @@ struct ContentView: View {
                         try dictation.applyPolish(polished, to: output)
                     } catch {
                         fileOutcome = Task.isCancelled ? .cancelled : .failed
-                        let reason = Task.isCancelled ? "已取消整理。" : error.localizedDescription
-                        fileError = "已保留原话，自动整理失败：" + reason
+                        let reason = Task.isCancelled ? String(localized: "Polishing was canceled.") : error.localizedDescription
+                        fileError = String(localized: "Kept the verbatim text. Polishing failed: \(reason)")
                     }
                 }
                 if Task.isCancelled { fileOutcome = .cancelled }
@@ -935,7 +935,7 @@ struct ContentView: View {
                     fileError = [fileError, deliveryError].compactMap { $0 }.joined(separator: " ")
                     fileOutcome = .failed
                 }
-                if let fileError { dictation.errorMessage = fileName + "：" + fileError }
+                if let fileError { dictation.errorMessage = String(localized: "\(fileName): \(fileError)") }
                 if fileOutcome == .failed { batchFailed = true }
                 let record = TranscriptionRecord(
                     id: output.id, source: .file, insertionMode: insertionMode,
@@ -961,9 +961,9 @@ struct ContentView: View {
     private func refreshAPIKeyStatusText() {
         switch APIKeyResolver.peekStatus(for: APIProvider.providerForModel(APIProvider.selectedASRModel)) {
         case .keychain: apiKeyStatusText = "Keychain"
-        case .keychainNeedsUnlock: apiKeyStatusText = "Keychain（需解锁）"
-        case .environment: apiKeyStatusText = "环境变量"
-        case .missing: apiKeyStatusText = "未设置 Key"
+        case .keychainNeedsUnlock: apiKeyStatusText = String(localized: "Keychain (locked)")
+        case .environment: apiKeyStatusText = String(localized: "Environment variable")
+        case .missing: apiKeyStatusText = String(localized: "No API key")
         }
     }
 
@@ -983,7 +983,7 @@ struct ContentView: View {
     private func prepareRewrite() {
         enhancementErrorMessage = nil
         guard let target = currentEnhancementTarget() else {
-            enhancementErrorMessage = "没有可处理的文本"
+            enhancementErrorMessage = String(localized: "There’s no text to process")
             return
         }
         enhancementCoordinator.pendingEnhancementTarget = target
@@ -1001,13 +1001,13 @@ struct ContentView: View {
     private func startEnhancement(mode: TextEnhancementMode, instruction: String?) {
         enhancementErrorMessage = nil
         guard let target = currentEnhancementTarget() else {
-            enhancementErrorMessage = "没有可处理的文本"
+            enhancementErrorMessage = String(localized: "There’s no text to process")
             return
         }
 
         let chatProvider = APIProvider.effectiveChatProvider
         guard let resolved = APIKeyResolver.resolve(for: chatProvider) else {
-            enhancementErrorMessage = "缺少 API Key，请在设置中配置"
+            enhancementErrorMessage = String(localized: "No API key. Add one in Settings.")
             settingsSelectedTabRaw = SettingsTab.account.rawValue
             openSettings()
             return
@@ -1234,10 +1234,10 @@ struct RewriteInstructionSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("改写指令")
+            Text("Rewrite Instructions")
                 .fontWeight(.semibold)
 
-            Text("可输入额外要求（如“语气更正式”），不填也会执行智能改写。")
+            Text("Add any extra requirements (such as “more formal”). You can also leave this empty.")
                 .foregroundStyle(.secondary)
 
             TextEditor(text: $instructionText)
@@ -1252,7 +1252,7 @@ struct RewriteInstructionSheet: View {
                 Button(action: {
                     onCancel()
                 }) {
-                    Text("取消")
+                    Text("Cancel")
                         .font(uiFont)
                 }
                 .pointingHandCursor()
@@ -1263,7 +1263,7 @@ struct RewriteInstructionSheet: View {
                 Button(action: {
                     onConfirm()
                 }) {
-                    Text("开始改写")
+                    Text("Start Rewriting")
                         .font(uiFont)
                 }
                 .pointingHandCursor()
@@ -1311,12 +1311,12 @@ struct RewriteInstructionWindow: View {
         errorMessage = nil
 
         guard let target = enhancementCoordinator.pendingEnhancementTarget else {
-            errorMessage = "已失效，请重新点击「改写」"
+            errorMessage = String(localized: "This has expired. Click “Rewrite” again.")
             return
         }
         let chatProvider = APIProvider.effectiveChatProvider
         guard let resolved = APIKeyResolver.resolve(for: chatProvider) else {
-            errorMessage = "缺少 API Key，请在设置中配置"
+            errorMessage = String(localized: "No API key. Add one in Settings.")
             openSettings()
             return
         }
@@ -1366,11 +1366,11 @@ struct TextEnhancementReviewSheet: View {
     private var modeTitle: String {
         switch state.mode {
         case .proofread:
-            "校对结果"
+            String(localized: "Proofreading Result")
         case .rewrite:
-            "改写结果"
+            String(localized: "Rewriting Result")
         case .polish:
-            "整理结果"
+            String(localized: "Polishing Result")
         }
     }
 
@@ -1384,11 +1384,11 @@ struct TextEnhancementReviewSheet: View {
                     HStack(spacing: 6) {
                         ProgressView()
                             .controlSize(.small)
-                        Text(state.isRegenerating ? "正在重新生成..." : "正在生成...")
+                        Text(state.isRegenerating ? "Regenerating…" : "Generating…")
                             .foregroundStyle(.secondary)
                     }
                 } else {
-                    Text("修改 \(state.changeCount) 处")
+                    Text("\(state.changeCount) changes")
                         .foregroundStyle(.secondary)
                 }
             }
@@ -1415,7 +1415,7 @@ struct TextEnhancementReviewSheet: View {
             )
             .frame(minHeight: LayoutConstants.enhancementReviewTextMinHeight)
 
-            Text("结果由 AI 生成，可能出错")
+            Text("This result is AI-generated and can be wrong")
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
@@ -1428,7 +1428,7 @@ struct TextEnhancementReviewSheet: View {
                 Button(action: {
                     onRegenerate()
                 }) {
-                    Text("重新生成")
+                    Text("Regenerate")
                         .font(uiFont)
                 }
                 .pointingHandCursor()
@@ -1438,7 +1438,7 @@ struct TextEnhancementReviewSheet: View {
                 Button(action: {
                     onStop()
                 }) {
-                    Text("停止生成")
+                    Text("Stop Generating")
                         .font(uiFont)
                 }
                 .pointingHandCursor()
@@ -1450,14 +1450,14 @@ struct TextEnhancementReviewSheet: View {
                 Button(action: {
                     onDiscard()
                 }) {
-                    Text("放弃")
+                    Text("Discard")
                         .font(uiFont)
                 }
                 .pointingHandCursor()
                 .buttonStyle(.bordered)
 
                 Button(action: {}) {
-                    Text("占位")
+                    Text("Placeholder")
                         .font(uiFont)
                 }
                 .buttonStyle(.bordered)
@@ -1467,7 +1467,7 @@ struct TextEnhancementReviewSheet: View {
                 Button(action: {
                     onAdopt()
                 }) {
-                    Text("采纳")
+                    Text("Accept")
                         .font(uiFont)
                 }
                 .pointingHandCursor()
@@ -1511,7 +1511,7 @@ struct TextEnhancementReviewWindow: View {
                 )
             } else {
                 VStack(spacing: 8) {
-                    Text("暂无可展示的校对/改写结果")
+                    Text("No proofreading or rewriting result to show")
                         .foregroundStyle(.secondary)
                 }
                 .padding()

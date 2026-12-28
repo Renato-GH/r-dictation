@@ -18,27 +18,27 @@ enum DictationStatus: Equatable {
     var text: String {
         switch self {
         case .idle:
-            "空闲"
+            String(localized: "Idle")
         case .ready:
-            "就绪"
+            String(localized: "Ready")
         case .recording:
-            "录音中"
+            String(localized: "Recording")
         case .uploading:
-            "上传中"
+            String(localized: "Uploading")
         case .recognizing:
-            "识别中"
+            String(localized: "Transcribing")
         case .buffering:
-            "重试中"
+            String(localized: "Retrying")
         case .polishing:
-            "整理中"
+            String(localized: "Polishing")
         case .finishing:
-            "收尾中"
+            String(localized: "Finishing")
         case .waitingDecision:
-            "等待处理"
+            String(localized: "Waiting for You")
         case .done:
-            "完成"
+            String(localized: "Done")
         case .failed:
-            "失败"
+            String(localized: "Failed")
         }
     }
 }

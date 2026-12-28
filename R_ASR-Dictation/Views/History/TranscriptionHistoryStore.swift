@@ -50,16 +50,16 @@ final class TranscriptionHistoryStore: ObservableObject {
             // 否则下一次 add/delete/clear 触发的 persist() 会把它直接覆盖
             records = []
             if let preservedURL = Self.moveCorruptFileAside() {
-                persistenceError = "历史记录文件无法解析，已另存为 \(preservedURL.lastPathComponent)"
+                persistenceError = String(localized: "The history file can’t be read. It was kept as \(preservedURL.lastPathComponent).")
             } else {
                 isPersistenceSuspended = true
-                persistenceError = "历史记录文件无法解析，本次运行不会保存历史以免覆盖原文件"
+                persistenceError = String(localized: "The history file can’t be parsed. New history won’t be saved until you reopen the app, so the file isn’t overwritten.")
             }
         case .inaccessible:
             // 读取失败可能是暂时性的：不挪动文件，仅本次运行停写
             records = []
             isPersistenceSuspended = true
-            persistenceError = "历史记录文件读取失败，本次运行不会保存历史以免覆盖原文件"
+            persistenceError = String(localized: "The history file can’t be opened. New history won’t be saved until you reopen the app, so the file isn’t overwritten.")
         }
     }
 
@@ -95,7 +95,7 @@ final class TranscriptionHistoryStore: ObservableObject {
             try data.write(to: url, options: [.atomic])
             persistenceError = nil
         } catch {
-            let message = "历史记录保存失败: \(error.localizedDescription)"
+            let message = String(localized: "Couldn’t save history: \(error.localizedDescription)")
             persistenceError = message
             os_log("Failed to save history: %{public}@", log: Self.log, type: .error, error.localizedDescription)
         }

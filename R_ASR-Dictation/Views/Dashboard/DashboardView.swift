@@ -11,11 +11,11 @@ struct DashboardView: View {
 
     private var statItems: [(title: String, value: String)] {
         [
-            (title: "今日字数", value: "\(stats.todayWords)"),
-            (title: "本周字数", value: "\(stats.weekWords)"),
-            (title: "累计字数", value: "\(stats.totalWords)"),
+            (title: String(localized: "Words Today"), value: "\(stats.todayWords)"),
+            (title: String(localized: "Words This Week"), value: "\(stats.weekWords)"),
+            (title: String(localized: "Total Words"), value: "\(stats.totalWords)"),
             (title: "WPM", value: formatWPM(stats.wpm)),
-            (title: "节省时间", value: formatDuration(stats.timeSavedSeconds)),
+            (title: String(localized: "Time Saved"), value: formatDuration(stats.timeSavedSeconds)),
         ]
     }
 
@@ -41,7 +41,7 @@ struct DashboardView: View {
                 let years = availableHeatmapYears()
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Text("活跃热力图")
+                        Text("Activity")
                             .font(.headline)
                         Spacer()
                         Picker(selection: $heatmapSelectedYear) {
@@ -66,11 +66,11 @@ struct DashboardView: View {
             GroupBox {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Text("统计参数")
+                        Text("Statistics Settings")
                             .font(.headline)
                         Spacer()
                     }
-                    LabeledContent("打字耗时倍率") {
+                    LabeledContent("Typing Time Multiplier") {
                         HStack(spacing: 8) {
                             Slider(value: $typingTimeMultiplier, in: 1...6, step: 0.5)
                                 .frame(width: 180)
@@ -79,7 +79,7 @@ struct DashboardView: View {
                                 .frame(width: 52, alignment: .trailing)
                         }
                     }
-                    Text("节省时间 = 听写时长 × (打字耗时倍率 - 1)")
+                    Text("Time saved = dictation time × (typing time multiplier − 1)")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -113,15 +113,15 @@ struct DashboardView: View {
 
     private func formatDuration(_ seconds: Double) -> String {
         let value = max(0, seconds)
-        if value < 60 { return "\(Int(value.rounded()))秒" }
+        if value < 60 { return String(localized: "\(Int(value.rounded())) sec") }
         if value < 3600 {
             let minutes = Int((value / 60).rounded())
-            return "\(minutes)分钟"
+            return String(localized: "\(minutes) min")
         }
         let hours = Int(value / 3600)
         let minutes = Int((value.truncatingRemainder(dividingBy: 3600)) / 60)
-        if minutes == 0 { return "\(hours)小时" }
-        return "\(hours)小时\(minutes)分钟"
+        if minutes == 0 { return String(localized: "\(hours) hr") }
+        return String(localized: "\(hours) hr \(minutes) min")
     }
 
     private func availableHeatmapYears() -> [Int] {

@@ -51,31 +51,31 @@ struct MenuBarContentView: View {
 
             Menu(String(localized: "menu.quickStats")) {
                 let stats = KPIAggregator.stats(records: historyStore.records, typingTimeMultiplier: typingTimeMultiplier)
-                Button("今日：\(stats.todayWords)字") {}
+                Button("Today: \(stats.todayWords) words") {}
                     .disabled(true)
-                Button("本周：\(stats.weekWords)字") {}
+                Button("This week: \(stats.weekWords) words") {}
                     .disabled(true)
-                Button("累计：\(stats.totalWords)字") {}
+                Button("Total: \(stats.totalWords) words") {}
                     .disabled(true)
-                Button("WPM：\(formatWPM(stats.wpm))") {}
+                Button("WPM: \(formatWPM(stats.wpm))") {}
                     .disabled(true)
             }
 
             Menu(String(localized: "menu.history")) {
                 if historyStore.records.isEmpty {
-                    Button("暂无记录") {}
+                    Button("No Records") {}
                         .disabled(true)
                 } else {
                     ForEach(historyStore.records.prefix(8)) { record in
                         Menu(recordTitle(record)) {
-                            Button("复制") {
+                            Button("Copy") {
                                 PasteService.copyToPasteboard(record.text)
                             }
                             if let raw = record.rawText {
-                                Button("复制原话") { PasteService.copyToPasteboard(raw) }
+                                Button("Copy Verbatim") { PasteService.copyToPasteboard(raw) }
                             }
-                            Button("查看详情") { openWindow(value: record.id) }
-                            Button("删除", role: .destructive) {
+                            Button("View Details") { openWindow(value: record.id) }
+                            Button("Delete", role: .destructive) {
                                 historyStore.delete(recordID: record.id)
                             }
                         }
@@ -97,7 +97,7 @@ struct MenuBarContentView: View {
 
     private func recordTitle(_ record: TranscriptionRecord) -> String {
         let preview = record.text.trimmingCharacters(in: .whitespacesAndNewlines)
-        if preview.isEmpty { return "(空)" }
+        if preview.isEmpty { return String(localized: "(Empty)") }
         if preview.count <= 18 { return preview }
         return String(preview.prefix(18)) + "…"
     }

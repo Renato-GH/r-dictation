@@ -8,7 +8,7 @@ nonisolated struct TranscriptionClient: TranscriptionProvider {
         var errorDescription: String? {
             switch self {
             case .emptyAPIKey:
-                return "API Key 不能为空"
+                return String(localized: "The API key can’t be empty")
             }
         }
     }
@@ -138,7 +138,7 @@ nonisolated struct TextEnhancementClient: TextEnhancementProvider {
         var errorDescription: String? {
             switch self {
             case .emptyContent:
-                return "文本不能为空"
+                return String(localized: "The text can’t be empty")
             }
         }
     }

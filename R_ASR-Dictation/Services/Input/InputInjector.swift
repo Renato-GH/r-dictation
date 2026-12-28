@@ -10,8 +10,8 @@ enum InsertionMode: String, CaseIterable, Identifiable, Codable, Hashable, Senda
     
     var title: String {
         switch self {
-        case .app: return "应用内"
-        case .external: return "外部光标"
+        case .app: return String(localized: "In This App")
+        case .external: return String(localized: "In Other Apps")
         }
     }
 }
@@ -64,9 +64,9 @@ final class InputInjector {
         var errorDescription: String? {
             switch self {
             case .permission: PrivacyPane.accessibility.deniedMessage
-            case .noTarget: "未找到本次听写的外部应用。"
-            case .activationFailed: "目标应用未切到前台，无法粘贴。"
-            case .eventCreation: "无法发送粘贴按键。"
+            case .noTarget: String(localized: "The app you were dictating into can’t be found.")
+            case .activationFailed: String(localized: "The target app didn’t come to the front, so the text can’t be pasted.")
+            case .eventCreation: String(localized: "Couldn’t send the paste keystroke.")
             }
         }
     }

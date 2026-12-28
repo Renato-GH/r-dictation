@@ -22,7 +22,7 @@ struct SettingsView: View {
                 GeneralSettingsView()
             }
                 .tabItem {
-                    Label("通用", systemImage: "gear")
+                    Label("General", systemImage: "gear")
                         .fixedSize()
                 }
                 .tag(SettingsTab.general)
@@ -32,7 +32,7 @@ struct SettingsView: View {
                     .environmentObject(hotwordsStore)
             }
                 .tabItem {
-                    Label("听写", systemImage: "mic")
+                    Label("Dictation", systemImage: "mic")
                         .fixedSize()
                 }
                 .tag(SettingsTab.dictation)
@@ -41,7 +41,7 @@ struct SettingsView: View {
                 AccountSettingsView()
             }
                 .tabItem {
-                    Label("账户", systemImage: "person.circle")
+                    Label("Account", systemImage: "person.circle")
                         .fixedSize()
                 }
                 .tag(SettingsTab.account)
@@ -50,7 +50,7 @@ struct SettingsView: View {
                 AdvancedSettingsView()
             }
                 .tabItem {
-                    Label("高级", systemImage: "gearshape.2")
+                    Label("Advanced", systemImage: "gearshape.2")
                         .fixedSize()
                 }
                 .tag(SettingsTab.advanced)
@@ -83,10 +83,10 @@ struct HotwordsSettingsView: View {
     var body: some View {
         VStack(spacing: 16) {
             HStack {
-                Text("热词管理")
+                Text("Manage Hotwords")
                     .font(.headline)
                 Spacer()
-                Button("完成") {
+                Button("Done") {
                     if let onDone {
                         onDone()
                     } else {
@@ -96,7 +96,7 @@ struct HotwordsSettingsView: View {
             }
 
             HStack(spacing: 8) {
-                Picker("当前集合", selection: $store.selectedSetName) {
+                Picker("Current Set", selection: $store.selectedSetName) {
                     ForEach(store.allSetNames, id: \.self) { name in
                         Text(name).tag(name)
                     }
@@ -113,14 +113,14 @@ struct HotwordsSettingsView: View {
                         .frame(width: 16, height: 16)
                 }
                 .buttonStyle(.borderless)
-                .help("重命名集合")
+                .help("Rename Set")
 
                 Button(action: { isAddingSet = true }) {
                     Image(systemName: "plus")
                         .frame(width: 16, height: 16)
                 }
                 .buttonStyle(.borderless)
-                .help("新建集合")
+                .help("New Set")
 
                 Button(action: {
                     guard store.allSetNames.count > 1 else { return }
@@ -132,7 +132,7 @@ struct HotwordsSettingsView: View {
                 }
                 .buttonStyle(.borderless)
                 .disabled(store.allSetNames.count <= 1)
-                .help("删除当前集合")
+                .help("Delete Current Set")
             }
 
             TextEditor(text: $editingText)
@@ -143,7 +143,7 @@ struct HotwordsSettingsView: View {
                     store.updateSelectedWords(fromMultilineText: newValue)
                 }
 
-            Text("每行一个词，总数不超过 100 个。热词有助于提高特定名词的识别准确率。")
+            Text("One word or phrase per line, up to 100. Hotwords help with names and special terms.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -154,17 +154,17 @@ struct HotwordsSettingsView: View {
         }
         .sheet(isPresented: $isAddingSet) {
             VStack(spacing: 16) {
-                Text("新建热词集合")
+                Text("New Hotword Set")
                     .font(.headline)
-                TextField("集合名称", text: $newSetName)
+                TextField("Set Name", text: $newSetName)
                     .textFieldStyle(.roundedBorder)
                     .frame(width: 200)
                 HStack {
-                    Button("取消") {
+                    Button("Cancel") {
                         isAddingSet = false
                         newSetName = ""
                     }
-                    Button("创建") {
+                    Button("Create") {
                         store.createSet(named: newSetName)
                         loadText()
                         isAddingSet = false
@@ -177,17 +177,17 @@ struct HotwordsSettingsView: View {
         }
         .sheet(isPresented: $isRenamingSet) {
             VStack(spacing: 16) {
-                Text("重命名集合")
+                Text("Rename Set")
                     .font(.headline)
-                TextField("集合名称", text: $newSetName)
+                TextField("Set Name", text: $newSetName)
                     .textFieldStyle(.roundedBorder)
                     .frame(width: 200)
                 HStack {
-                    Button("取消") {
+                    Button("Cancel") {
                         isRenamingSet = false
                         newSetName = ""
                     }
-                    Button("确定") {
+                    Button("OK") {
                         store.renameSelectedSet(to: newSetName)
                         isRenamingSet = false
                         newSetName = ""
@@ -221,9 +221,9 @@ struct GeneralSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Toggle("窗口置顶", isOn: $windowAlwaysOnTopEnabled)
+                Toggle("Keep Window on Top", isOn: $windowAlwaysOnTopEnabled)
             } header: {
-                Text("窗口与行为")
+                Text("Window")
             }
 
             Section {
@@ -231,14 +231,14 @@ struct GeneralSettingsView: View {
                     PermissionRow(pane: pane)
                 }
             } header: {
-                Text("系统权限")
+                Text("System Permissions")
             } footer: {
-                Text("授权位置：系统设置 → 隐私与安全。重装应用后签名会变化，若「\(PrivacyPane.accessibility.title)」里已打开开关却仍提示未授权，请在该列表中先点「−」移除本应用，再重新授权。")
+                Text("These are in System Settings → Privacy & Security. Reinstalling the app changes its signature. If it’s already on under “\(PrivacyPane.accessibility.title)” but still shows as not allowed, remove the app from that list with “−”, then allow it again.")
                     .foregroundStyle(.secondary)
             }
 
-            Section("外观") {
-                LabeledContent("界面字号") {
+            Section("Appearance") {
+                LabeledContent("Interface Text Size") {
                     TextField("", text: $uiFontPointSizeText)
                         .frame(width: 50)
                         .textFieldStyle(.roundedBorder)
@@ -252,7 +252,7 @@ struct GeneralSettingsView: View {
                         }
                 }
 
-                LabeledContent("文本框字号") {
+                LabeledContent("Editor Text Size") {
                     TextField("", text: $editorFontPointSizeText)
                         .frame(width: 50)
                         .textFieldStyle(.roundedBorder)
@@ -266,8 +266,8 @@ struct GeneralSettingsView: View {
                         }
                 }
 
-                Toggle("状态动效", isOn: $appearanceStatusAnimationEnabled)
-                Toggle("魔幻外框", isOn: $appearanceMagicBorderEnabled)
+                Toggle("Status Animation", isOn: $appearanceStatusAnimationEnabled)
+                Toggle("Magic Border", isOn: $appearanceMagicBorderEnabled)
             }
         }
         .formStyle(.grouped)
@@ -292,10 +292,10 @@ private struct PermissionRow: View {
     var body: some View {
         LabeledContent {
             if isGranted {
-                Label("已授权", systemImage: "checkmark.circle.fill")
+                Label("Allowed", systemImage: "checkmark.circle.fill")
                     .foregroundStyle(.green)
             } else {
-                Button("授权…") {
+                Button("Allow…") {
                     pane.requestAuthorization()
                 }
             }
@@ -341,45 +341,45 @@ struct DictationSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Picker("默认模式", selection: $styleMode) {
+                Picker("Default Style", selection: $styleMode) {
                     ForEach(DictationStyleMode.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
-                Picker("默认场景", selection: $preset) {
+                Picker("Default Preset", selection: $preset) {
                     ForEach(PolishedPreset.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
-                Picker("即用处理方式", selection: $strategy) {
+                Picker("Polishing Method", selection: $strategy) {
                     ForEach(PolishedStrategy.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
             } header: {
-                Text("输出风格")
+                Text("Output Style")
             } footer: {
-                Text("通用整理可直接使用 Google smart 或 Microsoft clean。其他场景和模型使用所选 Chat 整理全文。选择「始终用 Chat 整理」可保留原话供恢复。")
+                Text("General Clean-up can use Google’s smart or Microsoft’s clean mode directly. Other presets and speech models use your text model to polish the full text. Choose “Text Model Only” to keep a verbatim version you can restore.")
                     .foregroundStyle(.secondary)
             }
 
-            Section("快捷键") {
-                Toggle("启用按键控制", isOn: $smartOptionKeyEnabled)
+            Section("Shortcut") {
+                Toggle("Use a Key to Control Dictation", isOn: $smartOptionKeyEnabled)
                 if smartOptionKeyEnabled {
-                    Picker("控制按键", selection: $smartModifierKeyRaw) {
+                    Picker("Key", selection: $smartModifierKeyRaw) {
                         ForEach(SmartModifierKey.allCases) { key in
                             Text(key.title).tag(key.rawValue)
                         }
                     }
-                    Text("双击 \(smartModifierKey.title) 开始；录音中单击 \(smartModifierKey.title) 结束；长按 \(smartModifierKey.title) 按住说话，松开结束")
+                    Text("Double-tap \(smartModifierKey.title) to start, and tap \(smartModifierKey.title) once to stop. Or hold \(smartModifierKey.title) while you talk and release it to stop.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
             }
 
-            Section("提示音") {
-                Toggle("开始/停止提示音", isOn: $soundEffectsEnabled)
-                Text("提示音仅在开始录音与停止录音时播放")
+            Section("Sounds") {
+                Toggle("Start and Stop Sounds", isOn: $soundEffectsEnabled)
+                Text("Sounds play only when recording starts and stops")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
             Section {
-                Picker("文字插入位置", selection: $insertionMode) {
+                Picker("Insert Text", selection: $insertionMode) {
                     ForEach(InsertionMode.allCases) { mode in
                         Text(mode.title).tag(mode)
                     }
@@ -387,64 +387,64 @@ struct DictationSettingsView: View {
 
                 VStack(alignment: .leading, spacing: 12) {
                     ModeRadioButton(
-                        title: "实时流式",
-                        description: "边说边出字，适合大多数场景，延迟最低",
+                        title: "Live Streaming",
+                        description: "Text appears as you speak. Lowest delay, good for most uses",
                         isSelected: useStreamMode,
                         action: { useStreamMode = true }
                     )
 
                     ModeRadioButton(
-                        title: "整句生成",
-                        description: "说完再出字，适合写笔记，干扰较少",
+                        title: "Whole Segment",
+                        description: "Text appears after you finish. Less distracting, good for notes",
                         isSelected: !useStreamMode,
                         action: { useStreamMode = false }
                     )
                 }
                 .padding(.vertical, 4)
             } header: {
-                Text("识别模式")
+                Text("Recognition Mode")
             }
 
             Section {
-                LabeledContent("启用热词") {
+                LabeledContent("Use Hotwords") {
                     HStack(spacing: 12) {
                         Toggle("", isOn: $hotwordsStore.isEnabled)
                             .labelsHidden()
-                        Button("管理...") {
+                        Button("Manage…") {
                             openWindow(id: "hotwordsManager")
                         }
                     }
                 }
 
                 if hotwordsStore.isEnabled {
-                    Picker("当前集合", selection: $hotwordsStore.selectedSetName) {
+                    Picker("Current Set", selection: $hotwordsStore.selectedSetName) {
                         ForEach(hotwordsStore.allSetNames, id: \.self) { name in
                             Text(name).tag(name)
                         }
                     }
                 }
             } header: {
-                Text("热词")
+                Text("Hotwords")
             } footer: {
-                Text("热词有助于提高特定名词的识别准确率")
+                Text("Hotwords help with names and special terms")
                     .foregroundStyle(.secondary)
             }
 
             Section {
-                LabeledContent("目标段长") {
+                LabeledContent("Target Length") {
                     HStack(spacing: 6) {
                         Slider(value: $micSegmentDurationSeconds, in: 3...28, step: 1)
                             .frame(width: 150)
-                        Text("\(Int(micSegmentDurationSeconds)) 秒")
+                        Text("\(Int(micSegmentDurationSeconds)) s")
                             .foregroundStyle(.secondary)
                             .frame(width: 45, alignment: .trailing)
                     }
                 }
 
-                Toggle("静音优先切点", isOn: $micSilenceCutEnabled)
+                Toggle("Cut at Pauses", isOn: $micSilenceCutEnabled)
 
                 if micSilenceCutEnabled {
-                    LabeledContent("静音阈值") {
+                    LabeledContent("Silence Level") {
                         HStack(spacing: 6) {
                             Slider(value: $micSilenceThresholdDecibels, in: -80...(-10), step: 1)
                                 .frame(width: 150)
@@ -453,7 +453,7 @@ struct DictationSettingsView: View {
                                 .frame(width: 45, alignment: .trailing)
                         }
                     }
-                    LabeledContent("最短静音") {
+                    LabeledContent("Shortest Pause") {
                         HStack(spacing: 6) {
                             Slider(value: $micMinSilenceSeconds, in: 0.05...0.6, step: 0.01)
                                 .frame(width: 150)
@@ -464,9 +464,9 @@ struct DictationSettingsView: View {
                     }
                 }
             } header: {
-                Text("录音分段")
+                Text("Recording Segments")
             } footer: {
-                Text("尝试在静音处切分音频，而不是强制按时间切断")
+                Text("Tries to cut the audio at a pause instead of at a fixed time")
                     .foregroundStyle(.secondary)
             }
         }
@@ -538,9 +538,9 @@ struct AccountSettingsView: View {
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
                                 .frame(width: 12)
-                            Text("API Key 管理")
+                            Text("API Keys")
                             Spacer()
-                            Text("\(APIProvider.allCases.filter { APIKeyResolver.peekStatus(for: $0) != .missing }.count)/\(APIProvider.allCases.count) 已配置")
+                            Text("\(APIProvider.allCases.filter { APIKeyResolver.peekStatus(for: $0) != .missing }.count)/\(APIProvider.allCases.count) set up")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
@@ -563,12 +563,12 @@ struct AccountSettingsView: View {
                                 HStack(spacing: 8) {
                                     SecureField("API Key", text: binding(forKey: provider))
                                         .textFieldStyle(.roundedBorder)
-                                    Button("保存") {
+                                    Button("Save") {
                                         saveKey(for: provider)
                                     }
                                     .buttonStyle(.bordered)
                                     .disabled((providerKeys[provider] ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                                    Button("清除", role: .destructive) {
+                                    Button("Clear", role: .destructive) {
                                         clearKey(for: provider)
                                     }
                                     .buttonStyle(.bordered)
@@ -591,7 +591,7 @@ struct AccountSettingsView: View {
 
             // MARK: 听写模型选择
             Section {
-                Picker("听写模型", selection: $selectedASRModel) {
+                Picker("Speech Model", selection: $selectedASRModel) {
                     ForEach(asrProviders, id: \.self) { provider in
                         Section(provider.displayName) {
                             ForEach(provider.asrModels, id: \.self) { model in
@@ -602,12 +602,12 @@ struct AccountSettingsView: View {
                 }
                 .pickerStyle(.menu)
             } header: {
-                Text("听写模型")
+                Text("Speech Model")
             }
 
             // MARK: 文本增强模型选择
             Section {
-                Picker("文本增强模型", selection: $selectedChatModel) {
+                Picker("Text Model", selection: $selectedChatModel) {
                     ForEach(APIProvider.chatProviders, id: \.self) { provider in
                         Section(provider.displayName) {
                             ForEach(provider.chatModels, id: \.self) { model in
@@ -615,14 +615,14 @@ struct AccountSettingsView: View {
                             }
                         }
                     }
-                    Text("手动输入").tag("__custom__")
+                    Text("Enter Manually").tag("__custom__")
                 }
                 .pickerStyle(.menu)
 
                 if selectedChatModel == "__custom__" {
-                    TextField("模型 ID", text: $chatCustomModelText)
+                    TextField("Model ID", text: $chatCustomModelText)
                         .textFieldStyle(.roundedBorder)
-                    Picker("服务商", selection: $chatCustomProviderRaw) {
+                    Picker("Provider", selection: $chatCustomProviderRaw) {
                         ForEach(APIProvider.chatProviders, id: \.self) { provider in
                             Text(provider.displayName).tag(provider.rawValue)
                         }
@@ -630,9 +630,9 @@ struct AccountSettingsView: View {
                     .pickerStyle(.menu)
                 }
             } header: {
-                Text("文本增强模型")
+                Text("Text Model")
             } footer: {
-                Text("支持手动输入自定义模型 ID 并选择其所属服务商（决定接口与 API Key），未选择时默认 StepFun (阶跃星辰)。")
+                Text("You can enter another model ID and choose its provider, which sets the endpoint and API key. The default is StepFun.")
                     .foregroundStyle(.secondary)
             }
 
@@ -641,27 +641,27 @@ struct AccountSettingsView: View {
                 // Z.AI: 思考模式（GLM-5.3 系列思考不可禁用，改为推理档位）
                 if chatModelProvider == .zai {
                     if TextEnhancementModelCatalog.thinkingAlwaysOn(effectiveChatModel) {
-                        LabeledContent("推理力度") {
+                        LabeledContent("Reasoning Effort") {
                             Picker("", selection: $zaiReasoningEffort) {
-                                Text("低").tag("low")
-                                Text("高").tag("high")
-                                Text("最高").tag("max")
+                                Text("Low").tag("low")
+                                Text("High").tag("high")
+                                Text("Max").tag("max")
                             }
                             .pickerStyle(.menu)
                             .frame(width: LayoutConstants.settingsSliderMaxWidth)
                         }
                     } else {
-                        Toggle("思考模式", isOn: $zaiThinkingEnabled)
+                        Toggle("Thinking", isOn: $zaiThinkingEnabled)
                     }
                 }
 
                 // StepFun: 推理力度
                 if chatModelProvider == .stepFun {
-                    LabeledContent("推理力度") {
+                    LabeledContent("Reasoning Effort") {
                         Picker("", selection: $stepFunReasoningEffort) {
-                            Text("低").tag("low")
-                            Text("中").tag("medium")
-                            Text("高").tag("high")
+                            Text("Low").tag("low")
+                            Text("Medium").tag("medium")
+                            Text("High").tag("high")
                         }
                         .pickerStyle(.menu)
                         .frame(width: LayoutConstants.settingsSliderMaxWidth)
@@ -670,12 +670,12 @@ struct AccountSettingsView: View {
 
                 // DeepSeek: 思考模式 + 推理力度
                 if chatModelProvider == .deepSeek {
-                    Toggle("思考模式", isOn: $deepSeekThinkingEnabled)
-                    LabeledContent("推理力度") {
+                    Toggle("Thinking", isOn: $deepSeekThinkingEnabled)
+                    LabeledContent("Reasoning Effort") {
                         Picker("", selection: $deepSeekReasoningEffort) {
-                            Text("低").tag("low")
-                            Text("高").tag("high")
-                            Text("最高").tag("max")
+                            Text("Low").tag("low")
+                            Text("High").tag("high")
+                            Text("Max").tag("max")
                         }
                         .pickerStyle(.menu)
                         .frame(width: LayoutConstants.settingsSliderMaxWidth)
@@ -684,18 +684,18 @@ struct AccountSettingsView: View {
 
                 // Inception: 推理力度
                 if chatModelProvider == .inception {
-                    LabeledContent("推理力度") {
+                    LabeledContent("Reasoning Effort") {
                         Picker("", selection: $inceptionReasoningEffort) {
-                            Text("即时").tag("instant")
-                            Text("低").tag("low")
-                            Text("中").tag("medium")
-                            Text("高").tag("high")
+                            Text("Instant").tag("instant")
+                            Text("Low").tag("low")
+                            Text("Medium").tag("medium")
+                            Text("High").tag("high")
                         }
                         .pickerStyle(.menu)
                         .frame(width: LayoutConstants.settingsSliderMaxWidth)
                     }
 
-                    LabeledContent("扩散效果") {
+                    LabeledContent("Diffusion Effect") {
                         Toggle("", isOn: $inceptionDiffusingEnabled)
                             .toggleStyle(.switch)
                     }
@@ -709,7 +709,7 @@ struct AccountSettingsView: View {
                 }
 
                 // 最大输出 Token（所有 Chat 模型通用）
-                LabeledContent("最大输出 Token") {
+                LabeledContent("Max Output Tokens") {
                     HStack(spacing: 8) {
                         Slider(value: $maxTokensSlider, in: 256...8192, step: 256)
                             .frame(width: 120)
@@ -724,11 +724,11 @@ struct AccountSettingsView: View {
                     }
                 }
             } header: {
-                Text("校对/改写设置")
+                Text("Proofreading and Rewriting")
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
                     reasoningFooterText
-                    Text("最大输出 Token 默认 2048。")
+                    Text("Max Output Tokens is 2048 by default.")
                 }
                 .foregroundStyle(.secondary)
             }
@@ -748,7 +748,7 @@ struct AccountSettingsView: View {
             get: { ChatReasoningEffort.resolve(preference.wrappedValue, allowed: levels).rawValue },
             set: { preference.wrappedValue = $0 }
         )
-        return LabeledContent("推理力度") {
+        return LabeledContent("Reasoning Effort") {
             Picker("", selection: selection) {
                 ForEach(levels, id: \.rawValue) { level in
                     Text(level.rawValue).tag(level.rawValue)
@@ -764,25 +764,25 @@ struct AccountSettingsView: View {
         switch chatModelProvider {
         case .zai:
             if TextEnhancementModelCatalog.thinkingAlwaysOn(effectiveChatModel) {
-                Text("该模型始终进行思考，无法关闭。推理力度控制思考深度：「低」响应最快，「最高」为官方推荐档位，适合复杂文本。")
+                Text("This model always thinks, and that can’t be turned off. Reasoning effort sets how deeply: “Low” responds fastest, and “Max” is the provider’s recommended level for complex text.")
             } else {
-                Text("开启思考模式后，模型会先进行推理分析，再输出校对结果。适合复杂文本，但响应更慢且消耗更多 Token。")
+                Text("With Thinking on, the model reasons before it returns a result. This suits complex text, but it’s slower and uses more tokens.")
             }
         case .stepFun:
-            Text("推理力度控制模型的思考深度。「低」适合简单校对，「高」适合复杂文本的深度分析。")
+            Text("Reasoning effort sets how deeply the model thinks. “Low” suits simple proofreading, and “High” suits complex text.")
         case .deepSeek:
-            Text("开启思考模式后，DeepSeek 会先进行推理再输出结果。推理力度控制思考深度。")
+            Text("With Thinking on, DeepSeek reasons before it returns a result. Reasoning effort sets how deeply it thinks.")
         case .inception:
             VStack(alignment: .leading, spacing: 4) {
-                Text("推理力度控制 Mercury 模型的思考深度。「即时」最快，「高」适合复杂文本。")
+                Text("Reasoning effort sets how deeply Mercury thinks. “Instant” is fastest, and “High” suits complex text.")
                 if inceptionDiffusingEnabled {
-                    Text("扩散效果已开启：生成时会展示 noisy tokens 逐步精炼为正确文本的过程（不计费）。")
+                    Text("Diffusion Effect is on: you’ll see noisy tokens being refined into the final text (these aren’t billed).")
                 }
             }
         case .google:
-            Text("Gemini 4 始终进行思考。推理和正文共用 Token 上限。长文本或较高推理力度可适当调高上限。")
+            Text("Gemini 4 always thinks. Reasoning and output share the token limit, so raise it for long text or higher reasoning effort.")
         case .openAI:
-            Text("GPT-6 Luna 可用 none 关闭思考。开启时，推理和正文共用 Token 上限。")
+            Text("For GPT-6 Luna, “none” turns thinking off. When it’s on, reasoning and output share the token limit.")
         case .microsoft:
             EmptyView()
         }
@@ -801,11 +801,11 @@ struct AccountSettingsView: View {
         credentialStatusText(APIKeyResolver.peekStatus(for: provider))
     }
 
-    private func credentialStatusText(_ status: APIKeyStatus, missing: String = "未配置") -> String {
+    private func credentialStatusText(_ status: APIKeyStatus, missing: String = String(localized: "Not set up")) -> String {
         switch status {
         case .keychain: return "Keychain"
-        case .keychainNeedsUnlock: return "需解锁"
-        case .environment: return "环境变量"
+        case .keychainNeedsUnlock: return String(localized: "Locked")
+        case .environment: return String(localized: "Environment variable")
         case .missing: return missing
         }
     }
@@ -816,33 +816,33 @@ struct AccountSettingsView: View {
         let endpoint = microsoftEndpoint.trimmingCharacters(in: .whitespacesAndNewlines)
         return VStack(alignment: .leading) {
             HStack {
-                Text("Azure Speech 端点")
+                Text("Azure Speech Endpoint")
                 Spacer()
-                Text(credentialStatusText(status, missing: "区域端点"))
+                Text(credentialStatusText(status, missing: String(localized: "Regional endpoint")))
                     .foregroundStyle(.secondary)
             }
             .font(.caption)
 
             HStack {
-                TextField("Azure Speech 端点", text: $microsoftEndpoint, prompt: Text("https://"))
+                TextField("Azure Speech Endpoint", text: $microsoftEndpoint, prompt: Text("https://"))
                     .labelsHidden()
                     .textFieldStyle(.roundedBorder)
-                Button("保存") {
+                Button("Save") {
                     updateMicrosoftEndpoint {
                         _ = try MicrosoftSpeechConfiguration.transcriptionURL(for: endpoint)
                         try KeychainAPIKeyStore.save(endpoint, account: account)
                     }
                 }
                 .buttonStyle(.bordered)
-                .accessibilityLabel("保存 Azure Speech 端点")
+                .accessibilityLabel("Save Azure Speech Endpoint")
                 .disabled(endpoint.isEmpty)
-                Button("清除", role: .destructive) {
+                Button("Clear", role: .destructive) {
                     updateMicrosoftEndpoint {
                         try KeychainAPIKeyStore.delete(account: account)
                     }
                 }
                 .buttonStyle(.bordered)
-                .accessibilityLabel("清除 Azure Speech 端点")
+                .accessibilityLabel("Clear Azure Speech Endpoint")
             }
             if let feedback = microsoftEndpointFeedback {
                 Label(feedback, systemImage: microsoftEndpointSaveFailed ? "exclamationmark.circle" : "checkmark.circle")
@@ -857,7 +857,7 @@ struct AccountSettingsView: View {
             try action()
             microsoftEndpoint = ""
             microsoftEndpointSaveFailed = false
-            microsoftEndpointFeedback = "端点已更新"
+            microsoftEndpointFeedback = String(localized: "Endpoint updated")
         } catch {
             microsoftEndpointSaveFailed = true
             microsoftEndpointFeedback = error.localizedDescription
@@ -871,7 +871,7 @@ struct AccountSettingsView: View {
         guard !trimmed.isEmpty else { return }
         do {
             try KeychainAPIKeyStore.save(trimmed, account: provider.keychainAccount)
-            providerMessages[provider] = "已保存"
+            providerMessages[provider] = String(localized: "Saved")
             providerKeys[provider] = ""
         } catch {
             providerMessages[provider] = error.localizedDescription
@@ -881,7 +881,7 @@ struct AccountSettingsView: View {
     private func clearKey(for provider: APIProvider) {
         do {
             try KeychainAPIKeyStore.delete(account: provider.keychainAccount)
-            providerMessages[provider] = "已清除"
+            providerMessages[provider] = String(localized: "Cleared")
         } catch {
             providerMessages[provider] = error.localizedDescription
         }
@@ -968,7 +968,7 @@ struct AdvancedSettingsView: View {
     var body: some View {
         Form {
             Section {
-                LabeledContent("打字耗时倍率") {
+                LabeledContent("Typing Time Multiplier") {
                     HStack(spacing: 8) {
                         Slider(value: $typingTimeMultiplier, in: 1...6, step: 0.5)
                             .frame(width: 150)
@@ -978,16 +978,16 @@ struct AdvancedSettingsView: View {
                     }
                 }
             } header: {
-                Text("统计")
+                Text("Statistics")
             } footer: {
-                Text("用于计算节省时间：听写时长 x (打字耗时倍率 - 1)")
+                Text("Used to work out time saved: dictation time × (typing time multiplier − 1)")
                     .foregroundStyle(.secondary)
             }
 
             Section {
-                Toggle("启用模拟失败", isOn: $debugNetworkFailureSimulationEnabled)
+                Toggle("Simulate Failures", isOn: $debugNetworkFailureSimulationEnabled)
                 if debugNetworkFailureSimulationEnabled {
-                    LabeledContent("失败概率") {
+                    LabeledContent("Failure Rate") {
                         HStack(spacing: 8) {
                             Slider(value: $debugNetworkFailureSimulationProbability, in: 0.0...1.0)
                                 .frame(width: 150)
@@ -998,15 +998,15 @@ struct AdvancedSettingsView: View {
                     }
                 }
             } header: {
-                Text("网络模拟")
+                Text("Network Simulation")
             } footer: {
-                Text("仅用于调试目的")
+                Text("For debugging only")
                     .foregroundStyle(.secondary)
             }
 
             Section {
-                LabeledContent("诊断信息") {
-                    Button("导出...") {
+                LabeledContent("Diagnostic Data") {
+                    Button("Export…") {
                         exportDiagnostics()
                     }
                     .disabled(diagnosticsStore.entries.isEmpty)
@@ -1018,9 +1018,9 @@ struct AdvancedSettingsView: View {
                         .font(.caption)
                 }
             } header: {
-                Text("诊断")
+                Text("Diagnostics")
             } footer: {
-                Text("用于排查网络波动/重试等问题，不包含转写文本与 API Key")
+                Text("Helps track down network problems and retries. It contains no transcripts or API keys")
                     .foregroundStyle(.secondary)
             }
         }
@@ -1031,7 +1031,7 @@ struct AdvancedSettingsView: View {
     private func exportDiagnostics() {
         let snapshot = diagnosticsStore.entries
         guard !snapshot.isEmpty else {
-            exportMessage = "暂无诊断信息"
+            exportMessage = String(localized: "No diagnostic data yet")
             return
         }
 
@@ -1060,9 +1060,9 @@ struct AdvancedSettingsView: View {
             encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
             let data = try encoder.encode(payload)
             try data.write(to: url, options: [.atomic])
-            exportMessage = "已导出诊断信息"
+            exportMessage = String(localized: "Diagnostic data exported")
         } catch {
-            exportMessage = "导出失败：\(error.localizedDescription)"
+            exportMessage = String(localized: "Couldn’t export: \(error.localizedDescription)")
         }
     }
 }
@@ -1072,8 +1072,8 @@ struct AdvancedSettingsView: View {
 // MARK: - Mode Radio Button
 
 private struct ModeRadioButton: View {
-    let title: String
-    let description: String
+    let title: LocalizedStringKey
+    let description: LocalizedStringKey
     let isSelected: Bool
     let action: () -> Void
 

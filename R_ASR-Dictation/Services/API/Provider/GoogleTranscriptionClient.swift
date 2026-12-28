@@ -115,12 +115,12 @@ nonisolated struct GoogleTranscriptionClient: TranscriptionProvider {
                         let mimeType = try validatedMIMEType(for: fileURL)
                         var uploaded = try await uploadFile(fileURL: fileURL, fileSize: fileSize, mimeType: mimeType)
                         guard let remoteName = uploaded.name, Self.isValidRemoteFileName(remoteName) else {
-                            throw TranscriptionError.malformedResponseBody("Google Files API 返回了非法文件名")
+                            throw TranscriptionError.malformedResponseBody(String(localized: "Google Files API returned an invalid file name"))
                         }
                         remoteNameForCleanup = remoteName
                         uploaded = try await Self.waitUntilActive(uploaded, apiKey: apiKey)
                         guard let uri = uploaded.uri, !uri.isEmpty else {
-                            throw TranscriptionError.malformedResponseBody("Google Files API 响应缺少 uri")
+                            throw TranscriptionError.malformedResponseBody(String(localized: "The Google Files API response has no uri"))
                         }
 
                         let input: [[String: Any]] = [[
@@ -233,7 +233,7 @@ nonisolated struct GoogleTranscriptionClient: TranscriptionProvider {
               uploadURL.scheme?.lowercased() == "https",
               let uploadHost = uploadURL.host?.lowercased(),
               uploadHost == "generativelanguage.googleapis.com" || uploadHost.hasSuffix(".googleapis.com") else {
-            throw TranscriptionError.malformedResponseBody("Google Files API 未返回合法的 x-goog-upload-url")
+            throw TranscriptionError.malformedResponseBody(String(localized: "Google Files API didn’t return a valid x-goog-upload-url"))
         }
 
         var uploadRequest = URLRequest(url: uploadURL)
@@ -270,14 +270,14 @@ nonisolated struct GoogleTranscriptionClient: TranscriptionProvider {
         }
         let resource = decoded.resource()
         guard let name = resource.name, Self.isValidRemoteFileName(name) else {
-            throw TranscriptionError.malformedResponseBody("Google Files API 返回了非法文件名")
+            throw TranscriptionError.malformedResponseBody(String(localized: "Google Files API returned an invalid file name"))
         }
         return resource
     }
 
     private static func waitUntilActive(_ initial: FileResource, apiKey: String) async throws -> FileResource {
         guard let initialName = initial.name, isValidRemoteFileName(initialName) else {
-            throw TranscriptionError.malformedResponseBody("Google Files API 返回了非法文件名")
+            throw TranscriptionError.malformedResponseBody(String(localized: "Google Files API returned an invalid file name"))
         }
         var current = initial
         let deadline = Date().addingTimeInterval(120)
@@ -288,15 +288,15 @@ nonisolated struct GoogleTranscriptionClient: TranscriptionProvider {
             case nil, "ACTIVE":
                 return current
             case "FAILED":
-                throw TranscriptionError.malformedResponseBody("Google Files API 音频处理失败")
+                throw TranscriptionError.malformedResponseBody(String(localized: "Google Files API couldn’t process the audio"))
             case "PROCESSING":
                 break
             default:
-                throw TranscriptionError.malformedResponseBody("Google Files API 返回未知状态：\(current.state ?? "nil")")
+                throw TranscriptionError.malformedResponseBody(String(localized: "Google Files API returned an unknown state: \(current.state ?? "nil")"))
             }
 
             if Date() >= deadline {
-                throw TranscriptionError.malformedResponseBody("Google Files API 音频处理超时")
+                throw TranscriptionError.malformedResponseBody(String(localized: "Google Files API timed out processing the audio"))
             }
             try await Task.sleep(nanoseconds: 1_500_000_000)
             try Task.checkCancellation()
@@ -324,7 +324,7 @@ nonisolated struct GoogleTranscriptionClient: TranscriptionProvider {
             }
             let polled = decoded.resource()
             guard polled.name == nil || polled.name == initialName else {
-                throw TranscriptionError.malformedResponseBody("Google Files API 轮询返回了不同文件名")
+                throw TranscriptionError.malformedResponseBody(String(localized: "Google Files API returned a different file name while polling"))
             }
             let polledURI = polled.uri.flatMap { $0.isEmpty ? nil : $0 }
             current = FileResource(
@@ -444,6 +444,6 @@ nonisolated struct GoogleTranscriptionClient: TranscriptionProvider {
                 break
             }
         }
-        throw TranscriptionError.malformedResponseBody("Google 转写流缺少 interaction.completed")
+        throw TranscriptionError.malformedResponseBody(String(localized: "The Google transcription stream ended without interaction.completed"))
     }
 }

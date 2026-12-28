@@ -29,20 +29,23 @@ final class HotwordsStore: ObservableObject {
     /// 持久化失败时的错误信息，用于 UI 显示
     @Published private(set) var persistenceError: String?
 
+    /// 第一个集合的名字：新建时按界面语言取名，之后和用户自己起的名字一样原样保存
+    private static var defaultSetName: String { String(localized: "Default") }
+
     init() {
         if let loaded = Self.loadState() {
             (isEnabled, selectedSetName, sets) = (loaded.isEnabled, loaded.selectedSetName, loaded.sets)
         } else {
-            (isEnabled, selectedSetName, sets) = (false, "默认", ["默认": []])
+            (isEnabled, selectedSetName, sets) = (false, Self.defaultSetName, [Self.defaultSetName: []])
         }
         ensureValidSelection()
     }
 
     private func ensureValidSelection() {
         guard sets[selectedSetName] == nil else { return }
-        selectedSetName = allSetNames.first ?? "默认"
+        selectedSetName = allSetNames.first ?? Self.defaultSetName
         if sets.isEmpty {
-            sets = ["默认": []]
+            sets = [Self.defaultSetName: []]
         }
     }
 
@@ -142,7 +145,7 @@ final class HotwordsStore: ObservableObject {
             try data.write(to: url, options: [.atomic])
             completion(nil)
         } catch {
-            let errorMessage = "热词保存失败: \(error.localizedDescription)"
+            let errorMessage = String(localized: "Couldn’t save hotwords: \(error.localizedDescription)")
             os_log("Failed to save hotwords: %{public}@", log: log, type: .error, error.localizedDescription)
             completion(errorMessage)
         }

@@ -11,7 +11,7 @@ enum MicrosoftSpeechConfiguration {
         case invalidEndpoint
 
         var errorDescription: String? {
-            "Microsoft 端点无效。请在「设置 > 账户」中填写 Azure Speech 资源的 HTTPS 根地址。"
+            String(localized: "The Microsoft endpoint isn’t valid. In Settings > Account, enter the HTTPS root address of your Azure Speech resource.")
         }
     }
 

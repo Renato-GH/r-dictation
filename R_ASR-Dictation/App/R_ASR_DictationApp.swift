@@ -54,26 +54,26 @@ struct RASRDictationApp: App {
                 .environmentObject(appModel.historyStore)
         }
 
-        WindowGroup("历史详情", for: String.self) { $recordID in
+        WindowGroup("History Details", for: String.self) { $recordID in
             if let record = appModel.historyStore.records.first(where: { $0.id == recordID }) {
                 HistoryDetailView(record: record)
             } else {
-                Text("记录已删除").padding()
+                Text("This record was deleted").padding()
             }
         }
 
-        Window("文本增强", id: "enhancementReview") {
+        Window("Text Enhancement", id: "enhancementReview") {
             TextEnhancementReviewWindow()
                 .environmentObject(appModel.enhancementCoordinator)
         }
 
-        Window("改写指令", id: "rewriteInstruction") {
+        Window("Rewrite Instructions", id: "rewriteInstruction") {
             RewriteInstructionWindow()
                 .environmentObject(appModel.hotwordsStore)
                 .environmentObject(appModel.enhancementCoordinator)
         }
 
-        Window("热词管理", id: "hotwordsManager") {
+        Window("Manage Hotwords", id: "hotwordsManager") {
             HotwordsManagerWindow()
                 .environmentObject(appModel.hotwordsStore)
         }

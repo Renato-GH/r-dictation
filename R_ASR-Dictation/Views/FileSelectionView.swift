@@ -30,10 +30,10 @@ struct FileSelectionView: View {
         VStack(spacing: 0) {
             // Header
             HStack {
-                Text("选择音频文件")
+                Text("Choose Audio Files")
                     .font(.headline)
                 Spacer()
-                Button("完成") {
+                Button("Done") {
                     dismiss()
                 }
                 .pointingHandCursor()
@@ -58,13 +58,13 @@ struct FileSelectionView: View {
                             .foregroundStyle(.secondary)
 
                         VStack(spacing: 4) {
-                            Text("点击或拖拽音频文件到此处")
+                            Text("Click or drop audio files here")
                                 .font(.headline)
-                            Text("支持 .m4a、.mp3、.wav 等常见音频格式（非原生或超限自动转码/切段）")
+                            Text("Supports .m4a, .mp3, .wav, and other common formats (converted or split automatically when needed)")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                                 .multilineTextAlignment(.center)
-                            Text("支持多文件批量选择")
+                            Text("You can choose several files at once")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
@@ -91,11 +91,11 @@ struct FileSelectionView: View {
                 if !selectedURLs.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
-                            Text("已选择 \(selectedURLs.count) 个文件")
+                            Text("\(selectedURLs.count) files selected")
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                             Spacer()
-                            Button("清空列表") {
+                            Button("Clear List") {
                                 selectedURLs.removeAll()
                             }
                             .pointingHandCursor()
@@ -170,13 +170,13 @@ struct FileSelectionView: View {
     private var currentPolicyCard: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .center, spacing: 12) {
-                Text("当前服务商：\(currentPolicy.provider.displayName) · \(currentPolicy.modelDisplayName)")
+                Text("Current provider: \(currentPolicy.provider.displayName) · \(currentPolicy.modelDisplayName)")
                     .font(.headline)
                     .fixedSize(horizontal: false, vertical: true)
 
                 Spacer(minLength: 0)
 
-                Button("查看全部 5 家规格") {
+                Button("Compare All 5 Providers") {
                     isShowingAllPolicies = true
                 }
                 .pointingHandCursor()
@@ -186,11 +186,11 @@ struct FileSelectionView: View {
             }
 
             VStack(alignment: .leading, spacing: 4) {
-                Text("原生格式：\(currentPolicy.nativeFormatsLabel)")
+                Text("Native formats: \(currentPolicy.nativeFormatsLabel)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("单次上限：\(currentPolicy.limitsLabel)")
+                Text("Upload limit: \(currentPolicy.limitsLabel)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -214,7 +214,7 @@ struct FileSelectionView: View {
 
     private var allPoliciesPopover: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("ASR 服务商规格对比")
+            Text("Speech Provider Comparison")
                 .font(.headline)
 
             ScrollView {
@@ -238,7 +238,7 @@ struct FileSelectionView: View {
                     Text("\(policy.provider.displayName) · \(policy.modelDisplayName)")
                         .font(.subheadline.weight(.semibold))
                     if isCurrent {
-                        Text("当前")
+                        Text("Current")
                             .font(.caption2.weight(.semibold))
                             .foregroundStyle(Color.accentColor)
                             .padding(.horizontal, 6)
@@ -248,11 +248,11 @@ struct FileSelectionView: View {
                     }
                 }
 
-                Text("原生格式：\(policy.nativeFormatsLabel)")
+                Text("Native formats: \(policy.nativeFormatsLabel)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("单次上限：\(policy.limitsLabel)")
+                Text("Upload limit: \(policy.limitsLabel)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
