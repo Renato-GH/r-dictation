@@ -222,7 +222,7 @@ final class AudioSegmentRecorder: @unchecked Sendable {
     /// AVAudioEngineConfigurationChange 观察者（stateLock 保护）
     nonisolated(unsafe) private var configChangeObserver: (any NSObjectProtocol)?
 
-    // 落盘日志：录音链路的排查证据（outputDirectory/recorder.log）
+    // 落盘日志：录音链路的排查证据（logDirectory/recorder.log）
     private let recorderLogLock = NSLock()
     nonisolated(unsafe) private var logHandle: FileHandle?
 
@@ -232,7 +232,10 @@ final class AudioSegmentRecorder: @unchecked Sendable {
     // 缓冲区格式（用于快速复制）
     nonisolated(unsafe) private var bufferFormat: AVAudioFormat?
 
+    /// 分段音频目录，每次听写各用一个，结束后整体删除
     private let outputDirectory: URL
+    /// 日志目录，跨会话保留；须是 outputDirectory 的上级，由 start() 一并创建
+    private let logDirectory: URL
     private let segmentDurationSeconds: Double
     private let maxSegmentDurationSeconds: Double = 30
     private let silenceCutEnabled: Bool
@@ -254,6 +257,7 @@ final class AudioSegmentRecorder: @unchecked Sendable {
 
     init(
         outputDirectory: URL,
+        logDirectory: URL,
         segmentDurationSeconds: Double = 28,
         silenceCutEnabled: Bool = true,
         silenceWindowBeforeSeconds: Double = 1.0,
@@ -262,6 +266,7 @@ final class AudioSegmentRecorder: @unchecked Sendable {
         silenceThresholdDecibels: Double = -45.0
     ) {
         self.outputDirectory = outputDirectory
+        self.logDirectory = logDirectory
         self.segmentDurationSeconds = segmentDurationSeconds
         self.silenceCutEnabled = silenceCutEnabled
         self.silenceCutConfig = SilenceCutConfig(
@@ -474,7 +479,7 @@ final class AudioSegmentRecorder: @unchecked Sendable {
 
     // MARK: - Recorder Log & Watchdog
 
-    /// 落盘日志（outputDirectory/recorder.log）：录音断流类问题无报错、
+    /// 落盘日志（logDirectory/recorder.log）：录音断流类问题无报错、
     /// Swift 挂起任务对线程采样不可见，文件日志是唯一可靠证据链。
     nonisolated func recorderLog(_ message: String) {
         recorderLogLock.withLock {
@@ -483,11 +488,11 @@ final class AudioSegmentRecorder: @unchecked Sendable {
             let line = "\(formatter.string(from: Date())) \(message)\n"
             guard let data = line.data(using: .utf8) else { return }
             if logHandle == nil {
-                let url = outputDirectory.appendingPathComponent("recorder.log")
+                let url = logDirectory.appendingPathComponent("recorder.log")
                 // 每次会话首次写入时检查大小：超限则轮换为 recorder.log.1（只留一份旧日志），防止无限增长
                 if let size = (try? FileManager.default.attributesOfItem(atPath: url.path))?[.size] as? Int,
                    size > Self.recorderLogMaxBytes {
-                    let rotated = outputDirectory.appendingPathComponent("recorder.log.1")
+                    let rotated = logDirectory.appendingPathComponent("recorder.log.1")
                     try? FileManager.default.removeItem(at: rotated)
                     try? FileManager.default.moveItem(at: url, to: rotated)
                 }

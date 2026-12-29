@@ -182,26 +182,6 @@
         }
       }
     },
-    "2X Large" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "超大"
-          }
-        }
-      }
-    },
-    "3X Large" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最大"
-          }
-        }
-      }
-    },
     "API Key" : {
       "shouldTranslate" : false
     },
@@ -975,26 +955,6 @@
         }
       }
     },
-    "Extra Large" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "很大"
-          }
-        }
-      }
-    },
-    "Extra Small" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "很小"
-          }
-        }
-      }
-    },
     "Failed" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1315,32 +1275,12 @@
         }
       }
     },
-    "Keychain (locked)" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keychain（需解锁）"
-          }
-        }
-      }
-    },
     "Keychain error (%@)" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keychain 错误（%@）"
-          }
-        }
-      }
-    },
-    "Large" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "大"
           }
         }
       }
@@ -1641,16 +1581,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新建集合"
-          }
-        }
-      }
-    },
-    "No API key" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未设置 Key"
           }
         }
       }
@@ -2384,16 +2314,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "跳过失败的这一段，继续处理后面的录音"
-          }
-        }
-      }
-    },
-    "Small" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "小"
           }
         }
       }

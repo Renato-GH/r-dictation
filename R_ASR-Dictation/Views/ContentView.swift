@@ -1,6 +1,4 @@
 import AppKit
-import AVFoundation
-import Carbon
 import Combine
 import SwiftUI
 
@@ -90,9 +88,9 @@ private extension ContentView {
                 Task { await dictation.resolveFailureDecision(.stop) }
             }
         } else if dictation.isMicrophoneActive {
-            // 「收尾中」不能禁用：不可重试的错误点「继续」后状态已是收尾中，但仍在录音，要靠它结束
+            // 收尾中、整理中录音已经停了，只剩「停止」有意义
             barButton("End Dictation") { dictation.stopMicrophoneDictation() }
-                .disabled(dictation.status == .polishing)
+                .disabled(dictation.status == .finishing || dictation.status == .polishing)
             barButton("Stop") { dictation.terminateMicrophoneDictation() }
                 .help("Stop this dictation right away, without waiting")
         } else {
@@ -281,7 +279,9 @@ private extension ContentView {
 
             if let snapshot = dictation.lastPolishedSession {
                 Divider()
+                // 任务进行中编辑区正在写入，不能同时改回上一次的文字
                 barButton("Restore Verbatim") { dictation.restoreLastPolishedSession() }
+                    .disabled(isBusy)
                 barButton("Copy Verbatim") { PasteService.copyToPasteboard(snapshot.rawText) }
             }
 
@@ -291,31 +291,6 @@ private extension ContentView {
                 .disabled(isTextEmpty)
         }
         .fixedSize(horizontal: false, vertical: true)
-    }
-
-    @ViewBuilder
-    var backgroundView: some View {
-        ZStack {
-            if appearanceNativePolishEnabled {
-                Rectangle()
-                    .fill(.regularMaterial)
-            }
-            WindowAccessor { window in
-                resolvedWindow = window
-                // windowClampObserver.attach(to: window)
-                applyWindowPreferences()
-                // requestClampWindow()
-            }
-        }
-    }
-
-    @ViewBuilder
-    var overlayView: some View {
-        if appearanceMagicBorderEnabled {
-            MagicGlowBorderFrame()
-                .id(windowLevelChangeID) // 强制在窗口层级变化时重新渲染
-                .ignoresSafeArea()
-        }
     }
 }
 
@@ -330,42 +305,6 @@ private enum MainPanelMode: CaseIterable {
     }
 }
 
-private enum DynamicTypeChoice: String, CaseIterable, Identifiable {
-    case xSmall
-    case small
-    case medium
-    case large
-    case xLarge
-    case xxLarge
-    case xxxLarge
-
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .xSmall: String(localized: "Extra Small")
-        case .small: String(localized: "Small")
-        case .medium: String(localized: "Medium")
-        case .large: String(localized: "Large")
-        case .xLarge: String(localized: "Extra Large")
-        case .xxLarge: String(localized: "2X Large")
-        case .xxxLarge: String(localized: "3X Large")
-        }
-    }
-
-    var dynamicTypeSize: DynamicTypeSize {
-        switch self {
-        case .xSmall: .xSmall
-        case .small: .small
-        case .medium: .medium
-        case .large: .large
-        case .xLarge: .xLarge
-        case .xxLarge: .xxLarge
-        case .xxxLarge: .xxxLarge
-        }
-    }
-}
-
 struct ContentView: View {
     @State private var panelMode: MainPanelMode = .dictation
     @State private var selectedFileURLs: [URL] = [] // 改为数组
@@ -373,7 +312,6 @@ struct ContentView: View {
     @State private var transcriptionTask: Task<Void, Never>?
     /// 当前文件转写任务的代号：停止后立刻重新开始时，旧任务异步收尾不能清掉新任务的句柄
     @State private var transcriptionRunID: UUID?
-    @State private var apiKeyStatusText: String = String(localized: "No API key")
     @FocusState private var isEditorFocused: Bool
     @State private var selectedEditorRange: NSRange = NSRange(location: 0, length: 0)
     @State private var enhancementErrorMessage: String?
@@ -394,19 +332,13 @@ struct ContentView: View {
     @AppStorage("uiFontPointSize") private var uiFontPointSize: Double = 0
     @AppStorage("editorFontPointSize") private var editorFontPointSize: Double = 0
 
-    @State private var uiFontPointSizeText: String = ""
-    @State private var editorFontPointSizeText: String = ""
-
     @AppStorage("dictationStyleMode") private var styleMode: DictationStyleMode = .verbatim
     @AppStorage("polishedPreset") private var preset: PolishedPreset = .general
     @AppStorage("polishedStrategy") private var strategy: PolishedStrategy = .auto
     @AppStorage("selectedASRModel") private var selectedASRModel = APIProvider.selectedASRModel
-    @AppStorage("useStreamMode") private var useStreamMode: Bool = true
     @AppStorage("smartOptionKeyEnabled") private var smartOptionKeyEnabled: Bool = true
     @AppStorage("smartModifierKey") private var smartModifierKeyRaw: String = SmartModifierKey.optionAny.rawValue
     @State private var resolvedWindow: NSWindow?
-    
-    // Settings state removed
 
     @AppStorage("debugNetworkFailureSimulationEnabled") private var debugNetworkFailureSimulationEnabled: Bool = false
     @AppStorage("debugNetworkFailureSimulationProbability") private var debugNetworkFailureSimulationProbability: Double = 0.0
@@ -416,20 +348,9 @@ struct ContentView: View {
     @AppStorage("appearanceStatusAnimationEnabled") private var appearanceStatusAnimationEnabled: Bool = true
     @AppStorage("appearanceMagicBorderEnabled") private var appearanceMagicBorderEnabled: Bool = false
 
-    
-    
-
     private var smartModifierKey: SmartModifierKey {
         SmartModifierKey(rawValue: smartModifierKeyRaw) ?? .optionAny
     }
-
-    private static let fontPointSizeFormatter: NumberFormatter = {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.generatesDecimalNumbers = false
-        formatter.maximumFractionDigits = 0
-        return formatter
-    }()
 
     // 统一的字体计算属性，避免多处重复计算
     private var uiFont: Font {
@@ -517,8 +438,6 @@ struct ContentView: View {
         }
     }
 
-    // 外观预设已移除，保留原生高级感作为默认行为
-
     // 统一的环境字体修饰符，确保所有子视图都能接收到字体设置
     private func withUnifiedFont<Content: View>(@ViewBuilder content: () -> Content) -> some View {
         content()
@@ -556,9 +475,7 @@ struct ContentView: View {
                 }
                 WindowAccessor { window in
                     resolvedWindow = window
-                    // windowClampObserver.attach(to: window)
                     applyWindowPreferences()
-                    // requestClampWindow()
                 }
             }
         )
@@ -569,9 +486,6 @@ struct ContentView: View {
                     .ignoresSafeArea()
             }
         }
-        // .onChange(of: appearanceMagicBorderEnabled) { _ in
-        //     requestClampWindow()
-        // }
         .onChange(of: windowAlwaysOnTopEnabled) {
             // 同步更新 UUID 以触发 UI 刷新，异步应用窗口设置避免阻塞
             windowLevelChangeID = UUID()
@@ -579,15 +493,6 @@ struct ContentView: View {
                 applyWindowPreferences()
             }
         }
-        // .onChange(of: isSettingsExpanded) { _ in
-        //     requestClampWindow()
-        // }
-        // .onChange(of: isAppearanceExpanded) { _ in
-        //     requestClampWindow()
-        // }
-        // .onChange(of: isParametersExpanded) { _ in
-        //     requestClampWindow()
-        // }
         .toolbar { toolbarContent }
         // 标题隐藏后功能切换才能居中；窗口名仍用于「窗口」菜单
         .toolbar(removing: .title)
@@ -605,48 +510,22 @@ struct ContentView: View {
             showActivePanel()
             if uiFontPointSize <= 0 { uiFontPointSize = Double(NSFont.systemFontSize) }
             if editorFontPointSize <= 0 { editorFontPointSize = Double(NSFont.systemFontSize) }
-            if uiFontPointSizeText.isEmpty { uiFontPointSizeText = String(Int(effectiveUIFontPointSize.rounded())) }
-            if editorFontPointSizeText.isEmpty { editorFontPointSizeText = String(Int(effectiveEditorFontPointSize.rounded())) }
-            refreshAPIKeyStatusText()
             DispatchQueue.main.async { isEditorFocused = true }
-        }
-        .onChange(of: uiFontPointSizeText) {
-            if let parsed = parseFontPointSize(from: uiFontPointSizeText) {
-                uiFontPointSize = Double(parsed)
-            }
-        }
-        .onChange(of: editorFontPointSizeText) {
-            if let parsed = parseFontPointSize(from: editorFontPointSizeText) {
-                editorFontPointSize = Double(parsed)
-            }
         }
         .onChange(of: enhancementCoordinator.pendingCursorLocation) { _, newValue in
             guard let location = newValue else { return }
             selectedEditorRange = NSRange(location: location, length: 0)
             enhancementCoordinator.pendingCursorLocation = nil
         }
-        // .onChange(of: uiFontPointSize) { _ in
-        //     requestClampWindow()
-        // }
-        // .onChange(of: editorFontPointSize) { _ in
-        //     requestClampWindow()
-        // }
     }
 }
 
-    // 外观预设功能已移除，用户可直接控制各个开关
-
-    // 移除窗口约束相关逻辑
-    // private func requestClampWindow() { ... }
-    // private func clampWindowToVisibleFrame() { ... }
-    // private static func clamp(window: NSWindow) { ... }
-    // private final class WindowClampObserver: NSObject { ... }
-
     /// 任务进行中切换被禁用，必须停在对应面板才看得到「结束／停止」；
-    /// 快捷键和菜单栏随时可能开始听写
+    /// 快捷键和菜单栏随时可能开始听写，此时音频选择弹窗会挡住主界面，一并关掉（已选文件保留）
     private func showActivePanel() {
         if dictation.isMicrophoneActive {
             panelMode = .dictation
+            isFileSelectionSheetPresented = false
         } else if dictation.isFileTranscriptionActive {
             panelMode = .file
         }
@@ -656,9 +535,6 @@ struct ContentView: View {
         guard let window = resolvedWindow else { return }
         WindowPreferences(alwaysOnTop: windowAlwaysOnTopEnabled).apply(to: window)
     }
-
-    // 统一的字体计算属性，避免多处重复计算
-    // 这里 uiFont 已经在前面定义，我们移除重复定义
 
     private func fileSizeBytes(url: URL) -> Int? {
         do {
@@ -936,15 +812,6 @@ struct ContentView: View {
         transcriptionTask?.cancel()
     }
 
-    private func refreshAPIKeyStatusText() {
-        switch APIKeyResolver.peekStatus(for: APIProvider.providerForModel(APIProvider.selectedASRModel)) {
-        case .keychain: apiKeyStatusText = "Keychain"
-        case .keychainNeedsUnlock: apiKeyStatusText = String(localized: "Keychain (locked)")
-        case .environment: apiKeyStatusText = String(localized: "Environment variable")
-        case .missing: apiKeyStatusText = String(localized: "No API key")
-        }
-    }
-
     /// 切段转写的段间衔接：段首文本前，若上一段末字与本段首字都属于以空格分词的文字（英文等），补一个空格；
     /// 中文等直接顺接。previous 为本文件已插入文本的末字，文件首段为 nil
     private func segmentJoinedText(_ text: String, isSegmentStart: Bool, previous: Character?) -> String {
@@ -970,10 +837,6 @@ struct ContentView: View {
 
     private func startProofread() {
         startEnhancement(mode: .proofread, instruction: nil)
-    }
-
-    private func startRewrite(instruction: String) {
-        startEnhancement(mode: .rewrite, instruction: instruction)
     }
 
     private func startEnhancement(mode: TextEnhancementMode, instruction: String?) {
@@ -1032,8 +895,6 @@ struct ContentView: View {
     }
 
 }
-
-// Sub-views moved to SettingsView.swift
 
 struct TextEnhancementTarget {
     let fullText: String

@@ -59,6 +59,7 @@ final class DictationController: ObservableObject {
         self.historyStore = historyStore
         self.optionKeyMonitor = optionKeyMonitor
 
+        Self.removeLeftoverAudio()
         optionKeyMonitor.setTriggerKey(Self.smartModifierKeyFromDefaults())
 
         NotificationCenter.default.publisher(for: .smartOptionKeyStart)
@@ -329,14 +330,15 @@ final class DictationController: ObservableObject {
             SoundEffects.play(.startDictation)
             self.activeSession = output
 
-            let outputDir = FileManager.default.temporaryDirectory.appendingPathComponent("R-ASR-Dictation", isDirectory: true)
+            let audioDirectory = Self.audioRootDirectory.appendingPathComponent(output.id, isDirectory: true)
             let segmentSeconds = await MainActor.run { min(max(Self.micSegmentDurationSecondsFromDefaults(), 3), 28) }
             let silenceCutEnabled = await MainActor.run { Self.micSilenceCutEnabledFromDefaults() }
             let minSilenceSeconds = await MainActor.run { Self.micMinSilenceSecondsFromDefaults() }
             let silenceThresholdDecibels = await MainActor.run { Self.micSilenceThresholdDecibelsFromDefaults() }
 
             let recorder = AudioSegmentRecorder(
-                outputDirectory: outputDir,
+                outputDirectory: audioDirectory,
+                logDirectory: Self.audioRootDirectory,
                 segmentDurationSeconds: segmentSeconds,
                 silenceCutEnabled: silenceCutEnabled,
                 minSilenceSeconds: minSilenceSeconds,
@@ -626,19 +628,20 @@ final class DictationController: ObservableObject {
                             continue
                         }
 
+                        // 不可重试（如 Key 失效）：不再录新内容，已录的段仍可选择继续处理。
+                        // 须先停下录音再进入等待处理：只发停止信号录音器不会停，
+                        // 而进入等待后再 await 会漏掉用户此时的点击
+                        if !retryable {
+                            await stopSignal.requestStop()
+                            session.isStopping = true
+                            await recorder.stop()
+                        }
+
                         await MainActor.run {
                             guard self.micSession === session else { return }
                             self.status = .waitingDecision
                             self.errorMessage = error.localizedDescription
                             self.micInfoText = self.microphoneInfoText(queueDepth: depth)
-                        }
-
-                        if !retryable {
-                            await stopSignal.requestStop()
-                            await MainActor.run {
-                                guard self.micSession === session else { return }
-                                session.isStopping = true
-                            }
                         }
 
                         guard self.micSession === session, !Task.isCancelled else { break }
@@ -687,6 +690,12 @@ final class DictationController: ObservableObject {
             }
 
             captureTask.cancel()
+            // 录音器可能还在启动或写最后一段，等它停下再删；不阻塞本次收尾和下一次听写
+            Task {
+                await captureTask.value
+                await recorder.stop()
+                try? FileManager.default.removeItem(at: audioDirectory)
+            }
 
             if Task.isCancelled {
                 await MainActor.run {
@@ -760,7 +769,6 @@ final class DictationController: ObservableObject {
         micSession?.requestStop()
         micTask?.cancel()
 
-        if status != .polishing { cleanupTemporaryAudioFiles() }
         // finish 置空 micSession 即作废本会话：被取消的 micTask 收尾时不再二次 finish
         // （否则多记一条空的「已取消」历史，或在已开始的新会话上清掉 micTask）
         finishMicrophoneDictation(outcome: .cancelled, endedAt: Date(), error: error)
@@ -827,18 +835,18 @@ final class DictationController: ObservableObject {
         activeSession = nil
     }
 
-    private func cleanupTemporaryAudioFiles() {
-        let outputDir = FileManager.default.temporaryDirectory.appendingPathComponent("R-ASR-Dictation", isDirectory: true)
-        Task(priority: .utility) {
-            guard FileManager.default.fileExists(atPath: outputDir.path) else { return }
-            let files = (try? FileManager.default.contentsOfDirectory(at: outputDir, includingPropertiesForKeys: nil)) ?? []
-            for file in files where file.pathExtension == "wav" {
-                try? FileManager.default.removeItem(at: file)
-            }
-            let remainingFiles = try? FileManager.default.contentsOfDirectory(at: outputDir, includingPropertiesForKeys: nil)
-            if remainingFiles?.isEmpty == true {
-                try? FileManager.default.removeItem(at: outputDir)
-            }
+    /// 录音临时目录：根目录只放 recorder.log，每次听写的分段音频各用一个子目录，互不影响
+    private static let audioRootDirectory = FileManager.default.temporaryDirectory
+        .appendingPathComponent("R-ASR-Dictation", isDirectory: true)
+
+    /// 清掉上次异常退出时没删的录音。只在启动时同步执行：此时本实例没有任何会话，不会误删正在录的音频。
+    /// 本地编译版与 /Applications 版共用临时目录，另一个实例开着时可能正在录音，跳过不清
+    private static func removeLeftoverAudio() {
+        if let bundleID = Bundle.main.bundleIdentifier,
+           NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).contains(where: { $0 != .current }) { return }
+        let items = (try? FileManager.default.contentsOfDirectory(at: audioRootDirectory, includingPropertiesForKeys: nil)) ?? []
+        for item in items where !item.lastPathComponent.hasPrefix("recorder.log") {
+            try? FileManager.default.removeItem(at: item)
         }
     }
 
