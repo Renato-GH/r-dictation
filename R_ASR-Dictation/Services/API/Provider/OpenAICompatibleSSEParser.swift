@@ -47,7 +47,7 @@ nonisolated func openAICompatibleTextEnhancement(
     } catch {
         return AsyncThrowingStream { $0.finish(throwing: error) }
     }
-    return OpenAICompatibleSSEParser.streamChatCompletion(request: request, isDiffusing: false, requireCompletion: mode.isAutomatic)
+    return OpenAICompatibleSSEParser.streamChatCompletion(request: request, requireCompletion: mode.isAutomatic)
 }
 
 // MARK: - SSE Parse Result
@@ -56,8 +56,6 @@ nonisolated func openAICompatibleTextEnhancement(
 enum SSEParseResult: Sendable {
     /// delta.content 增量文本
     case contentDelta(String)
-    /// delta.content 完整文本快照（Inception diffusing 模式）
-    case contentSnapshot(String)
     /// 流结束标记 ([DONE])
     case streamDone
 }
@@ -110,10 +108,6 @@ nonisolated final class OpenAICompatibleSSEParser {
 
     private let decoder = JSONDecoder()
 
-    // 是否处于 Inception diffusing 模式
-    // diffusing 模式下 delta.content 是完整累积文本（覆盖式），否则是增量
-    var isDiffusingMode: Bool = false
-
     // SSE 容错状态：单个坏行跳过；整条流零事件且存在坏行时由 finalize 兜底报错
     private var decodedAnyLine = false
     private var undecodablePayloadPreview: String?
@@ -162,7 +156,7 @@ nonisolated final class OpenAICompatibleSSEParser {
                 finishReason = reason
             }
             if let content = choice.delta?.content, !content.isEmpty {
-                return isDiffusingMode ? .contentSnapshot(content) : .contentDelta(content)
+                return .contentDelta(content)
             }
             // 过滤 reasoning_content（Z.AI / DeepSeek），不作为正文返回
         }
@@ -183,13 +177,11 @@ nonisolated final class OpenAICompatibleSSEParser {
     /// 通用的 SSE 流式 Chat Completion 辅助方法
     /// 各客户端只需构建好 URLRequest，调用此方法即可获得标准化的增强事件流
     ///
-    /// - Parameters:
-    ///   - request: 已配置好的 URLRequest（需包含 stream: true）
-    ///   - isDiffusing: 是否启用 Inception diffusing 模式
+    /// - Parameter request: 已配置好的 URLRequest（需包含 stream: true）
     /// - Returns: 增强事件流
     static func streamChatCompletion(
         request: URLRequest,
-        isDiffusing: Bool, requireCompletion: Bool = false
+        requireCompletion: Bool = false
     ) -> AsyncThrowingStream<EnhancementStreamEvent, Error> {
         AsyncThrowingStream { continuation in
             let task = Task {
@@ -205,7 +197,6 @@ nonisolated final class OpenAICompatibleSSEParser {
                     }
 
                     let parser = OpenAICompatibleSSEParser()
-                    parser.isDiffusingMode = isDiffusing
 
                     var accumulated = ""
                     var receivedDone = false
@@ -219,9 +210,6 @@ nonisolated final class OpenAICompatibleSSEParser {
                         case .contentDelta(let text):
                             accumulated += text
                             continuation.yield(.delta(text))
-                        case .contentSnapshot(let text):
-                            accumulated = text
-                            continuation.yield(.snapshot(text))
                         case .streamDone:
                             receivedDone = true
                         }

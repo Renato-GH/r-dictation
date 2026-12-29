@@ -19,7 +19,7 @@ nonisolated struct OpenAITextEnhancementClient: TextEnhancementProvider {
 
     func streamEnhance(
         text: String, mode: TextEnhancementMode, instruction: String?,
-        hotwords: [String], options: EnhancementStreamOptions
+        hotwords: [String]
     ) -> AsyncThrowingStream<EnhancementStreamEvent, Error> {
         openAICompatibleTextEnhancement(
             url: URL(string: "https://api.openai.com/v1/chat/completions")!,

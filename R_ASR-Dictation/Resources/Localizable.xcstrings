@@ -825,26 +825,6 @@
         }
       }
     },
-    "Diffusion Effect" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "扩散效果"
-          }
-        }
-      }
-    },
-    "Diffusion Effect is on: you’ll see noisy tokens being refined into the final text (these aren’t billed)." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "扩散效果已开启：生成时会展示 noisy tokens 逐步精炼为正确文本的过程（不计费）。"
-          }
-        }
-      }
-    },
     "Discard" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1221,16 +1201,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "文字插入位置"
-          }
-        }
-      }
-    },
-    "Instant" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "即时"
           }
         }
       }
@@ -1964,16 +1934,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "推理力度"
-          }
-        }
-      }
-    },
-    "Reasoning effort sets how deeply Mercury thinks. “Instant” is fastest, and “High” suits complex text." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "推理力度控制 Mercury 模型的思考深度。「即时」最快，「高」适合复杂文本。"
           }
         }
       }

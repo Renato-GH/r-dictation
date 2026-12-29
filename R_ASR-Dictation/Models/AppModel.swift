@@ -92,9 +92,6 @@ final class TextEnhancementCoordinator: ObservableObject {
         runningMode = mode
 
         let expectedID = reviewState.id
-        let options = EnhancementStreamOptions(
-            enableDiffusing: provider == .inception && UserDefaults.standard.bool(forKey: "inceptionDiffusingEnabled")
-        )
 
         enhancementTask = Task {
             do {
@@ -103,16 +100,13 @@ final class TextEnhancementCoordinator: ObservableObject {
                     text: target.originalText,
                     mode: mode,
                     instruction: instruction,
-                    hotwords: hotwords,
-                    options: options
+                    hotwords: hotwords
                 )
                 for try await event in stream {
                     guard !Task.isCancelled else { break }
                     switch event {
                     case .delta(let text):
                         reviewState.revisedText += text
-                    case .snapshot(let text):
-                        reviewState.revisedText = text
                     case .done(let finalText):
                         reviewState.revisedText = finalText
                         reviewState.refreshChanges()
@@ -156,9 +150,6 @@ final class TextEnhancementCoordinator: ObservableObject {
         let expectedID = state.id
         let hotwords = self.hotwords
         let currentProvider = self.provider
-        let options = EnhancementStreamOptions(
-            enableDiffusing: currentProvider == .inception && UserDefaults.standard.bool(forKey: "inceptionDiffusingEnabled")
-        )
 
         regenerateTask = Task {
             do {
@@ -167,8 +158,7 @@ final class TextEnhancementCoordinator: ObservableObject {
                     text: originalText,
                     mode: mode,
                     instruction: instruction,
-                    hotwords: hotwords,
-                    options: options
+                    hotwords: hotwords
                 )
                 for try await event in stream {
                     guard !Task.isCancelled else { break }
@@ -176,8 +166,6 @@ final class TextEnhancementCoordinator: ObservableObject {
                     switch event {
                     case .delta(let text):
                         current.revisedText += text
-                    case .snapshot(let text):
-                        current.revisedText = text
                     case .done(let finalText):
                         current.revisedText = finalText
                         current.refreshChanges()

@@ -502,8 +502,6 @@ struct AccountSettingsView: View {
     @AppStorage("stepFunReasoningEffort") private var stepFunReasoningEffort: String = "low"
     @AppStorage("deepSeekThinkingEnabled") private var deepSeekThinkingEnabled: Bool = false
     @AppStorage("deepSeekReasoningEffort") private var deepSeekReasoningEffort: String = "high"
-    @AppStorage("inceptionReasoningEffort") private var inceptionReasoningEffort: String = "medium"
-    @AppStorage("inceptionDiffusingEnabled") private var inceptionDiffusingEnabled: Bool = false
     @AppStorage(GoogleTextEnhancementClient.effortPreference) private var googleReasoningEffort = ChatReasoningEffort.low.rawValue
     @AppStorage(OpenAITextEnhancementClient.effortPreference) private var openAIReasoningEffort = ChatReasoningEffort.low.rawValue
     @AppStorage("textEnhancementMaxTokens") private var maxTokensSlider: Double = 2048
@@ -682,25 +680,6 @@ struct AccountSettingsView: View {
                     }
                 }
 
-                // Inception: 推理力度
-                if chatModelProvider == .inception {
-                    LabeledContent("Reasoning Effort") {
-                        Picker("", selection: $inceptionReasoningEffort) {
-                            Text("Instant").tag("instant")
-                            Text("Low").tag("low")
-                            Text("Medium").tag("medium")
-                            Text("High").tag("high")
-                        }
-                        .pickerStyle(.menu)
-                        .frame(width: LayoutConstants.settingsSliderMaxWidth)
-                    }
-
-                    LabeledContent("Diffusion Effect") {
-                        Toggle("", isOn: $inceptionDiffusingEnabled)
-                            .toggleStyle(.switch)
-                    }
-                }
-
                 if chatModelProvider == .google {
                     reasoningPicker($googleReasoningEffort, levels: GoogleTextEnhancementClient.efforts(for: effectiveChatModel))
                 }
@@ -772,13 +751,6 @@ struct AccountSettingsView: View {
             Text("Reasoning effort sets how deeply the model thinks. “Low” suits simple proofreading, and “High” suits complex text.")
         case .deepSeek:
             Text("With Thinking on, DeepSeek reasons before it returns a result. Reasoning effort sets how deeply it thinks.")
-        case .inception:
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Reasoning effort sets how deeply Mercury thinks. “Instant” is fastest, and “High” suits complex text.")
-                if inceptionDiffusingEnabled {
-                    Text("Diffusion Effect is on: you’ll see noisy tokens being refined into the final text (these aren’t billed).")
-                }
-            }
         case .google:
             if GoogleTextEnhancementClient.efforts(for: effectiveChatModel).contains(.minimal) {
                 Text("Gemini Helium always thinks; “minimal” barely thinks and responds fastest. Reasoning and output share the token limit, so raise it for long text or higher reasoning effort.")
@@ -914,7 +886,7 @@ struct AccountSettingsView: View {
             case .stepFun:
                 let model = oldStepFunASR ?? StepFunASRModelCatalog.defaultModel
                 defaults.set(model, forKey: "selectedASRModel")
-            case .deepSeek, .inception:
+            case .deepSeek:
                 defaults.set(APIProvider.fallbackProvider.defaultASRModel, forKey: "selectedASRModel")
             case .microsoft, .google, .openAI:
                 defaults.set(oldProvider.defaultASRModel, forKey: "selectedASRModel")
@@ -934,8 +906,6 @@ struct AccountSettingsView: View {
                 defaults.set(model, forKey: "selectedChatModel")
             case .deepSeek:
                 defaults.set(DeepSeekChatModelCatalog.defaultModel, forKey: "selectedChatModel")
-            case .inception:
-                defaults.set(InceptionChatModelCatalog.defaultModel, forKey: "selectedChatModel")
             case .google, .openAI:
                 defaults.set(oldProvider.defaultChatModel, forKey: "selectedChatModel")
             }

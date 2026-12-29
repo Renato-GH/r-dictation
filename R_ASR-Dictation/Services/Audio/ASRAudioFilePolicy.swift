@@ -141,7 +141,7 @@ nonisolated struct ASRAudioFilePolicy: Sendable {
             return googlePolicy
         case .openAI:
             return openAIPolicy
-        case .deepSeek, .inception:
+        case .deepSeek:
             return policy(for: APIProvider.fallbackProvider)
         }
     }

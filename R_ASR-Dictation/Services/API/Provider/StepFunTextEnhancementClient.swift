@@ -26,8 +26,7 @@ nonisolated struct StepFunTextEnhancementClient: TextEnhancementProvider {
         text: String,
         mode: TextEnhancementMode,
         instruction: String?,
-        hotwords: [String],
-        options: EnhancementStreamOptions
+        hotwords: [String]
     ) -> AsyncThrowingStream<EnhancementStreamEvent, Error> {
         let trimmedText = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedText.isEmpty else {
@@ -71,7 +70,7 @@ nonisolated struct StepFunTextEnhancementClient: TextEnhancementProvider {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try? JSONEncoder().encode(requestBody)
 
-        return OpenAICompatibleSSEParser.streamChatCompletion(request: request, isDiffusing: false, requireCompletion: mode.isAutomatic)
+        return OpenAICompatibleSSEParser.streamChatCompletion(request: request, requireCompletion: mode.isAutomatic)
     }
 }
 

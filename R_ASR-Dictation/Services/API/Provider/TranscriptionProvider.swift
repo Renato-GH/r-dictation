@@ -7,7 +7,6 @@ enum APIProvider: String, CaseIterable, Codable, Equatable {
     case zai = "zai"
     case stepFun = "stepfun"
     case deepSeek = "deepseek"
-    case inception = "inception"
     case microsoft = "microsoft"
     case google = "google"
     case openAI = "openai"
@@ -17,7 +16,6 @@ enum APIProvider: String, CaseIterable, Codable, Equatable {
         case .zai: return String(localized: "Z.AI (Zhipu)")
         case .stepFun: return String(localized: "StepFun")
         case .deepSeek: return "DeepSeek"
-        case .inception: return "Inception"
         case .microsoft: return "Microsoft"
         case .google: return "Google"
         case .openAI: return "OpenAI"
@@ -30,7 +28,6 @@ enum APIProvider: String, CaseIterable, Codable, Equatable {
         case .zai: return "ZAI_API_KEY"
         case .stepFun: return "STEPFUN_API_KEY"
         case .deepSeek: return "DEEPSEEK_API_KEY"
-        case .inception: return "INCEPTION_API_KEY"
         case .microsoft: return "AZURE_FOUNDRY_API_KEY"
         case .google: return "GEMINI_API_KEY"
         case .openAI: return "OPENAI_API_KEY"
@@ -48,7 +45,6 @@ enum APIProvider: String, CaseIterable, Codable, Equatable {
         case .zai: return "https://api.z.ai/api/paas/v4"
         case .stepFun: return "https://api.stepfun.ai/step_plan/v1"
         case .deepSeek: return "https://api.deepseek.com"
-        case .inception: return "https://api.inceptionlabs.ai/v1"
         case .microsoft: return MicrosoftSpeechConfiguration.defaultEndpoint
         case .google: return "https://generativelanguage.googleapis.com/v1beta"
         case .openAI: return "https://api.openai.com/v1"
@@ -61,7 +57,6 @@ enum APIProvider: String, CaseIterable, Codable, Equatable {
         case .zai: return ["glm-asr-2512"]
         case .stepFun: return StepFunASRModelCatalog.models
         case .deepSeek: return []
-        case .inception: return []
         case .microsoft: return [MicrosoftTranscriptionClient.modelID]
         case .google: return [GoogleTranscriptionClient.modelID]
         case .openAI: return [OpenAITranscriptionClient.modelID]
@@ -73,7 +68,6 @@ enum APIProvider: String, CaseIterable, Codable, Equatable {
         case .zai: return TranscriptionClient.dictationModelName
         case .stepFun: return StepFunASRModelCatalog.defaultModel
         case .deepSeek: return ""
-        case .inception: return ""
         case .microsoft: return MicrosoftTranscriptionClient.modelID
         case .google: return GoogleTranscriptionClient.modelID
         case .openAI: return OpenAITranscriptionClient.modelID
@@ -86,7 +80,6 @@ enum APIProvider: String, CaseIterable, Codable, Equatable {
         case .zai: return TextEnhancementModelCatalog.models
         case .stepFun: return StepFunChatModelCatalog.models
         case .deepSeek: return DeepSeekChatModelCatalog.models
-        case .inception: return InceptionChatModelCatalog.models
         case .microsoft: return []
         case .google, .openAI: return [defaultChatModel]
         }
@@ -97,7 +90,6 @@ enum APIProvider: String, CaseIterable, Codable, Equatable {
         case .zai: return TextEnhancementModelCatalog.defaultModel
         case .stepFun: return StepFunChatModelCatalog.defaultModel
         case .deepSeek: return DeepSeekChatModelCatalog.defaultModel
-        case .inception: return InceptionChatModelCatalog.defaultModel
         case .microsoft: return ""
         case .google: return GoogleTextEnhancementClient.defaultModel
         case .openAI: return OpenAITextEnhancementClient.defaultModel
@@ -182,8 +174,6 @@ enum APIProvider: String, CaseIterable, Codable, Equatable {
         "stepaudio-2-asr-pro": StepFunASRModelCatalog.defaultModel,
         "deepseek-v4-flash": DeepSeekChatModelCatalog.defaultModel,
         "deepseek-v4-pro": DeepSeekChatModelCatalog.defaultModel,
-        "mercury-2.5": InceptionChatModelCatalog.defaultModel,
-        "mercury-2": InceptionChatModelCatalog.defaultModel,
         "gemini-4-hydrogen": GoogleTextEnhancementClient.defaultModel
     ]
 
@@ -250,13 +240,6 @@ nonisolated enum TextEnhancementModelCatalog {
 enum DeepSeekChatModelCatalog {
     static let models = ["deepseek-flash"]
     static let defaultModel = "deepseek-flash"
-}
-
-// MARK: - Inception Chat Model Catalog
-
-enum InceptionChatModelCatalog {
-    static let models = ["mercury-3"]
-    static let defaultModel = "mercury-3"
 }
 
 // MARK: - Transcription Stream Event
@@ -462,13 +445,12 @@ protocol TextEnhancementProvider {
     var modelName: String { get }
     var provider: APIProvider { get }
 
-    /// 流式增强（逐步返回增量/快照事件）
+    /// 流式增强（逐步返回增量文本，最后返回完整文本）
     func streamEnhance(
         text: String,
         mode: TextEnhancementMode,
         instruction: String?,
-        hotwords: [String],
-        options: EnhancementStreamOptions
+        hotwords: [String]
     ) -> AsyncThrowingStream<EnhancementStreamEvent, Error>
 }
 
@@ -537,20 +519,10 @@ nonisolated enum TextEnhancementMode: Equatable, Sendable {
 
 /// 流式文本增强事件
 enum EnhancementStreamEvent: Sendable {
-    /// 增量文本（追加模式 — 普通流式）
+    /// 增量文本（追加模式）
     case delta(String)
-    /// 完整文本快照（覆盖模式 — Inception diffusing）
-    case snapshot(String)
     /// 流结束，携带最终完整文本
     case done(String)
-}
-
-// MARK: - Enhancement Stream Options
-
-/// 流式增强选项
-struct EnhancementStreamOptions: Sendable {
-    /// Inception 扩散效果：noisy tokens 逐步精炼为正确文本（不计费）
-    var enableDiffusing: Bool = false
 }
 
 // MARK: - Shared Simulation Store
@@ -918,8 +890,6 @@ enum ProviderFactory {
             return OpenAITranscriptionClient(apiKey: apiKey)
         case .deepSeek:
             fatalError("DeepSeek does not support ASR")
-        case .inception:
-            fatalError("Inception does not support ASR")
         }
     }
 
@@ -935,8 +905,6 @@ enum ProviderFactory {
             return StepFunTextEnhancementClient(apiKey: apiKey, model: model)
         case .deepSeek:
             return DeepSeekTextEnhancementClient(apiKey: apiKey, model: model)
-        case .inception:
-            return InceptionTextEnhancementClient(apiKey: apiKey, model: model)
         case .microsoft:
             fatalError("Microsoft does not support text enhancement")
         case .google:

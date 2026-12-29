@@ -25,7 +25,7 @@ nonisolated struct GoogleTextEnhancementClient: TextEnhancementProvider {
 
     func streamEnhance(
         text: String, mode: TextEnhancementMode, instruction: String?,
-        hotwords: [String], options: EnhancementStreamOptions
+        hotwords: [String]
     ) -> AsyncThrowingStream<EnhancementStreamEvent, Error> {
         openAICompatibleTextEnhancement(
             url: URL(string: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions")!,

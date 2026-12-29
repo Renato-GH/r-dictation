@@ -130,7 +130,7 @@ final class DictationController: ObservableObject {
         }
     }
 
-    /// 六个客户端的 .done 均携带聚合全文。等流正常结束，截断错误可能在 .done 之后到达。
+    /// 所有客户端的 .done 均携带聚合全文。等流正常结束，截断错误可能在 .done 之后到达。
     func generatePolishedText(_ raw: String, preset: PolishedPreset) async throws -> String {
         try Task.checkCancellation()
         let provider = APIProvider.effectiveChatProvider
@@ -139,8 +139,7 @@ final class DictationController: ObservableObject {
         }
         let client = ProviderFactory.makeTextEnhancementProvider(for: provider, apiKey: key.key, model: APIProvider.effectiveChatModel)
         let stream = client.streamEnhance(text: raw, mode: .polish(preset), instruction: nil,
-                                          hotwords: hotwordsStore.isEnabled ? hotwordsStore.selectedWords() : [],
-                                          options: EnhancementStreamOptions())
+                                          hotwords: hotwordsStore.isEnabled ? hotwordsStore.selectedWords() : [])
         var finalText: String?
         for try await event in stream {
             try Task.checkCancellation()
