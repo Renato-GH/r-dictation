@@ -55,6 +55,8 @@
 | DeepSeek | – | `deepseek-flash` | `DEEPSEEK_API_KEY` |
 | Inception | – | `mercury-3` | `INCEPTION_API_KEY` |
 
+Inception 的 Mercury API 只开放到 2026 年 12 月 28 日，Inception 选项现已无法使用。
+
 也可以手动输入其他文本模型的 ID，并指定它属于哪家服务商。
 
 官方文档：[StepFun](https://platform.stepfun.ai/docs/en/api-reference/audio/asr-sse) · [Z.AI](https://docs.z.ai/guides/audio/glm-asr-2512) · [Microsoft](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/mai-transcribe) · [Google](https://aistudio.google.com/docs/models/gemini-transcribe-1) · [OpenAI](https://developers.openai.com/api/docs/guides/speech-to-text) · [DeepSeek](https://api-docs.deepseek.com/api/create-chat-completion) · [Inception](https://docs.inceptionlabs.ai/get-started/models)

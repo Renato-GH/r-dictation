@@ -55,6 +55,8 @@ Speech and text models are selected separately, so you can combine two providers
 | DeepSeek | – | `deepseek-flash` | `DEEPSEEK_API_KEY` |
 | Inception | – | `mercury-3` | `INCEPTION_API_KEY` |
 
+Inception shut down its Mercury API after December 28, 2026, so the Inception option no longer works.
+
 You can also enter another text model ID by hand and pick which provider it belongs to.
 
 Provider documentation: [StepFun](https://platform.stepfun.ai/docs/en/api-reference/audio/asr-sse) · [Z.AI](https://docs.z.ai/guides/audio/glm-asr-2512) · [Microsoft](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/mai-transcribe) · [Google](https://aistudio.google.com/docs/models/gemini-transcribe-1) · [OpenAI](https://developers.openai.com/api/docs/guides/speech-to-text) · [DeepSeek](https://api-docs.deepseek.com/api/create-chat-completion) · [Inception](https://docs.inceptionlabs.ai/get-started/models)
