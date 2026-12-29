@@ -64,6 +64,17 @@ private extension ContentView {
                     }
                     .font(uiFont)
                 }
+
+                if let unappliedPolish = dictation.unappliedPolish {
+                    Button(action: {
+                        PasteService.copyToPasteboard(unappliedPolish)
+                    }) {
+                        Text("Copy Polished Text")
+                            .font(uiFont)
+                    }
+                    .pointingHandCursor()
+                    .buttonStyle(.bordered)
+                }
             }
 
             if let enhancementErrorMessage {
@@ -699,6 +710,7 @@ struct ContentView: View {
         guard transcriptionTask == nil, !dictation.isFileTranscriptionActive, !dictation.isMicrophoneActive else { return }
         dictation.errorMessage = nil
         dictation.permissionIssue = nil
+        dictation.unappliedPolish = nil
         diagnosticsStore.clear()
 
         if selectedFileURLs.isEmpty {
@@ -752,6 +764,7 @@ struct ContentView: View {
                 let fileName = fileURL.lastPathComponent
                 let sizeBytes = fileSizeBytes(url: fileURL)
                 let output = ActiveSession(insertionMode: insertionMode, route: route)
+                dictation.anchorInEditor(output)
                 var fileOutcome: TranscriptionRecord.Outcome = .success
                 var fileError: String?
                 
@@ -923,11 +936,12 @@ struct ContentView: View {
                     do {
                         let polished = try await dictation.generatePolishedText(output.rawSessionText, preset: preset)
                         try Task.checkCancellation()
-                        try dictation.applyPolish(polished, to: output)
+                        try await dictation.applyPolish(polished, to: output)
                     } catch {
                         fileOutcome = Task.isCancelled ? .cancelled : .failed
-                        let reason = Task.isCancelled ? String(localized: "Polishing was canceled.") : error.localizedDescription
-                        fileError = String(localized: "Kept the verbatim text. Polishing failed: \(reason)")
+                        fileError = Task.isCancelled
+                            ? String(localized: "Kept the verbatim text. Polishing failed: \(String(localized: "Polishing was canceled."))")
+                            : DictationController.polishFailureText(error)
                     }
                 }
                 if Task.isCancelled { fileOutcome = .cancelled }

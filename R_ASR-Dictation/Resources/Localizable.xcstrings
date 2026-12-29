@@ -443,16 +443,6 @@
         }
       }
     },
-    "Can’t find this dictation in the text. Copy the verbatim version from History." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法定位本次听写区间，请从历史记录复制原话。"
-          }
-        }
-      }
-    },
     "Choose Audio" : {
       "localizations" : {
         "zh-Hans" : {
@@ -579,6 +569,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "复制"
+          }
+        }
+      }
+    },
+    "Copy Polished Text" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制整理稿"
           }
         }
       }
@@ -1319,6 +1319,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已保留原话，自动整理失败：%@"
+          }
+        }
+      }
+    },
+    "Kept the verbatim text. The polished text wasn’t inserted: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已保留原话，整理稿未替换：%@"
           }
         }
       }
@@ -2806,6 +2816,26 @@
         }
       }
     },
+    "The input method still had unfinished text." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入法一直有未上屏的文字。"
+          }
+        }
+      }
+    },
+    "The main window was closed during dictation." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "听写中途关闭过主窗口。"
+          }
+        }
+      }
+    },
     "The model returned no text. Try again." : {
       "localizations" : {
         "zh-Hans" : {
@@ -2896,6 +2926,16 @@
         }
       }
     },
+    "The text in the editor doesn’t match the dictation." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑器里的文字与听写记录对不上。"
+          }
+        }
+      }
+    },
     "There’s no text to process" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2942,6 +2982,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "当前音频文件"
+          }
+        }
+      }
+    },
+    "This dictation’s text was changed while you were dictating." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "听写中途改动过本次的文字。"
           }
         }
       }

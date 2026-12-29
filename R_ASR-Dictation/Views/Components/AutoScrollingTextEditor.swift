@@ -4,6 +4,7 @@ import SwiftUI
 // MARK: - Notification Extensions
 
 extension Notification.Name {
+    static let beginTranscriptionSession = Notification.Name("beginTranscriptionSession")
     static let insertTranscriptionText = Notification.Name("insertTranscriptionText")
     static let updateTranscriptionHypothesisText = Notification.Name("updateTranscriptionHypothesisText")
     static let commitTranscriptionHypothesisText = Notification.Name("commitTranscriptionHypothesisText")
@@ -73,6 +74,8 @@ struct AutoScrollingTextEditor: NSViewRepresentable {
         var isUserEditing: Bool = false
         let trackedRanges = NSHashTable<SessionEditorRange>.weakObjects()
         private var changingHypothesis = false
+        /// 正在写入的「即用」会话：自己写入的文字由 include 登记，不当作用户编辑
+        private var insertingSession: SessionEditorRange?
         var activeHypothesisRange: NSRange?
         var lastHighlightRanges: [NSRange] = []
         var lastHighlightSegments: [TextHighlightSegment] = []
@@ -81,6 +84,13 @@ struct AutoScrollingTextEditor: NSViewRepresentable {
         init(_ parent: AutoScrollingTextEditor) {
             self.parent = parent
             super.init()
+
+            NotificationCenter.default.addObserver(
+                self,
+                selector: #selector(handleBeginSession(_:)),
+                name: .beginTranscriptionSession,
+                object: nil
+            )
 
             NotificationCenter.default.addObserver(
                 self,
@@ -117,7 +127,7 @@ struct AutoScrollingTextEditor: NSViewRepresentable {
             let delta = storage.changeInLength
             guard storage.editedRange.location != NSNotFound, storage.editedRange.length >= delta else { return }
             let previous = NSRange(location: storage.editedRange.location, length: storage.editedRange.length - delta)
-            for anchor in trackedRanges.allObjects {
+            for anchor in trackedRanges.allObjects where anchor !== insertingSession {
                 anchor.didEdit(previous: previous, delta: delta)
             }
             if !changingHypothesis, var hypothesis = activeHypothesisRange {
@@ -130,15 +140,18 @@ struct AutoScrollingTextEditor: NSViewRepresentable {
             }
         }
 
+        /// 「即用」会话开始时记下光标位置，之后移动光标不影响文字写入的位置
+        @objc private func handleBeginSession(_ notification: Notification) {
+            guard let textView, textView.isEditable, let session = notification.object as? SessionEditorRange else { return }
+            session.begin(at: textView.selectedRange.location, in: self)
+        }
+
         @objc private func handleInsertText(_ notification: Notification) {
             guard let userInfo = notification.userInfo,
                   let notificationData = userInfo["notification"] as? TranscriptionTextNotification else {
                 return
             }
-            guard let textView, textView.isEditable else { return }
-            let start = textView.selectedRange.location
-            insertText(notificationData.text, editorRange: notificationData.editorRange)
-            notificationData.writtenRange = NSRange(location: start, length: notificationData.text.utf16.count)
+            notificationData.writtenRange = insertText(notificationData.text, editorRange: notificationData.editorRange)
         }
 
         @objc private func handleUpdateHypothesisText(_ notification: Notification) {
@@ -152,7 +165,7 @@ struct AutoScrollingTextEditor: NSViewRepresentable {
                previous.utf16.elementsEqual(textView.string.utf16) {
                 activeHypothesisRange = notificationData.previousRange
             }
-            updateHypothesisText(notificationData.text)
+            updateHypothesisText(notificationData.text, editorRange: notificationData.editorRange)
             notificationData.writtenRange = activeHypothesisRange
         }
 
@@ -160,6 +173,10 @@ struct AutoScrollingTextEditor: NSViewRepresentable {
             guard let textView, textView.isEditable else { return }
             if let anchor = notification.object as? SessionEditorRange, let range = activeHypothesisRange {
                 anchor.include(range, in: self)
+                // 后面还有文字时登记撤销：否则此前在后面打字的撤销记录仍指向旧位置，Cmd+Z 会删错字
+                if range.length > 0, NSMaxRange(range) < (textView.string as NSString).length {
+                    registerInsertionUndo(range, in: textView)
+                }
             }
             commitHypothesisText()
         }
@@ -168,72 +185,84 @@ struct AutoScrollingTextEditor: NSViewRepresentable {
             resetHypothesisText()
         }
 
-        func insertText(_ newText: String, editorRange: SessionEditorRange? = nil) {
+        /// 返回实际写入的范围；没有可写的编辑器时返回 nil
+        @discardableResult
+        func insertText(_ newText: String, editorRange: SessionEditorRange? = nil) -> NSRange? {
             // 只读编辑器（校对/改写窗口）不接收听写插入，避免被广播通知写入
             // 未确认文本、等下次 re-render 才被 .constant 绑定还原
-            guard let textView, textView.isEditable else { return }
+            guard let textView, textView.isEditable else { return nil }
 
             // 设置标志位，防止 updateNSView 覆盖插入的文本
             isInsertingText = true
             activeHypothesisRange = nil
 
-            // 注册 undo 时捕获插入位置：执行撤销时按当时的插入范围删除，
-            // 不能用已移动的光标反推（会删错位置或因负 range 静默失效）
-            let insertLocation = textView.selectedRange.location
-            let insertedText = newText
             // NSRange 按 UTF-16 计长，须用 NSString length 而非 String.count
             // （Character 数对 emoji 等代理对字符偏短，撤销会删不干净）
-            let insertedUTF16Length = (insertedText as NSString).length
-            textView.undoManager?.registerUndo(withTarget: self) { [weak textView] coordinator in
-                guard let textView else { return }
-                let range = NSRange(location: insertLocation, length: insertedUTF16Length)
-                guard range.location >= 0, NSMaxRange(range) <= (textView.string as NSString).length else { return }
-                textView.replaceCharacters(in: range, with: "")
-                textView.setSelectedRange(NSRange(location: range.location, length: 0))
-            }
-
-            textView.replaceCharacters(in: NSRange(location: textView.selectedRange.location, length: 0), with: newText)
-
-            editorRange?.include(NSRange(location: insertLocation, length: insertedUTF16Length), in: self)
-            let newLocation = insertLocation + insertedUTF16Length
-            textView.setSelectedRange(NSRange(location: newLocation, length: 0))
-
-            parent.text = textView.string
-
-            if let scrollView {
-                scrollIfNeeded(scrollView)
-            }
+            let inserted = NSRange(location: insertionLocation(for: editorRange, in: textView), length: (newText as NSString).length)
+            registerInsertionUndo(inserted, in: textView)
+            write(newText, replacing: NSRange(location: inserted.location, length: 0), for: editorRange, in: textView)
+            editorRange?.include(inserted, in: self)
 
             // 延迟重置标志位，确保 SwiftUI 的视图更新周期完成
             DispatchQueue.main.async { [weak self] in
                 self?.isInsertingText = false
             }
+            return inserted
         }
 
-        func updateHypothesisText(_ newText: String) {
+        /// 「即用」会话固定接在本次文字末尾；「原话」跟随当前光标
+        private func insertionLocation(for session: SessionEditorRange?, in textView: NSTextView) -> Int {
+            guard let location = session?.insertionLocation(in: self) else { return textView.selectedRange.location }
+            return min(location, (textView.string as NSString).length)
+        }
+
+        /// 注册 undo 时捕获插入位置：执行撤销时按当时的插入范围删除，
+        /// 不能用已移动的光标反推（会删错位置或因负 range 静默失效）
+        private func registerInsertionUndo(_ range: NSRange, in textView: NSTextView) {
+            let undoManager = textView.undoManager
+            undoManager.groupingSeparately {
+                undoManager?.registerUndo(withTarget: self) { [weak textView] coordinator in
+                    guard let textView else { return }
+                    guard range.location >= 0, NSMaxRange(range) <= (textView.string as NSString).length else { return }
+                    textView.replaceCharacters(in: range, with: "")
+                    textView.setSelectedRange(NSRange(location: range.location, length: 0))
+                    // replaceCharacters 不发 didChange：不同步回绑定的话，下次刷新会把删掉的字写回来
+                    coordinator.syncTextFromView()
+                    coordinator.syncSelectionFromView()
+                }
+            }
+        }
+
+        /// 写入听写文字并处理光标：「原话」光标跟到新文字末尾；「即用」只有光标本来就在写入处时才跟随，否则不动
+        private func write(_ newText: String, replacing range: NSRange, for session: SessionEditorRange?, in textView: NSTextView) {
+            let newLength = (newText as NSString).length
+            let end = NSRange(location: range.location + newLength, length: 0)
+            let selection = session == nil ? end : textView.selectedRange().adjusted(replacing: range, newLength: newLength)
+
+            insertingSession = session
+            textView.replaceCharacters(in: range, with: newText)
+            insertingSession = nil
+
+            textView.setSelectedRange(selection)
+            parent.text = textView.string
+            if selection == end, let scrollView {
+                scrollIfNeeded(scrollView)
+            }
+        }
+
+        func updateHypothesisText(_ newText: String, editorRange: SessionEditorRange? = nil) {
             guard let textView, textView.isEditable else { return }
 
             isInsertingText = true
 
-            let replaceRange: NSRange
-            if let activeHypothesisRange {
-                replaceRange = activeHypothesisRange
-            } else {
-                replaceRange = NSRange(location: textView.selectedRange.location, length: 0)
-            }
+            let replaceRange = activeHypothesisRange
+                ?? NSRange(location: insertionLocation(for: editorRange, in: textView), length: 0)
 
             changingHypothesis = true
-            textView.replaceCharacters(in: replaceRange, with: newText)
+            write(newText, replacing: replaceRange, for: editorRange, in: textView)
             changingHypothesis = false
             // NSRange 按 UTF-16 计长（emoji 等代理对字符须按 NSString length）
-            let updatedRange = NSRange(location: replaceRange.location, length: (newText as NSString).length)
-            activeHypothesisRange = updatedRange
-            textView.setSelectedRange(NSRange(location: updatedRange.location + updatedRange.length, length: 0))
-            parent.text = textView.string
-
-            if let scrollView {
-                scrollIfNeeded(scrollView)
-            }
+            activeHypothesisRange = NSRange(location: replaceRange.location, length: (newText as NSString).length)
 
             DispatchQueue.main.async { [weak self] in
                 self?.isInsertingText = false

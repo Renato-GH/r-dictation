@@ -2,13 +2,21 @@ import AppKit
 import AVFoundation
 import Combine
 import Foundation
+import os.log
 
 @MainActor
 final class DictationController: ObservableObject {
+    private static let logger = Logger(subsystem: "io.github.renato-gh.R-ASR-Dictation", category: "DictationController")
+    /// 整理稿返回时输入法还有未上屏的文字，最多等这么久再放弃替换
+    private static let compositionWaitLimit: Duration = .seconds(5)
+    private static let compositionPollInterval: Duration = .milliseconds(100)
+
     @Published var status: DictationStatus = .idle
     @Published var text: String = ""
     @Published var isFileTranscriptionActive = false
     @Published private(set) var lastPolishedSession: LastPolishedSession?
+    /// 已生成但没能替换进编辑器的整理稿，供「复制整理稿」使用；下一次听写或文件转写开始时清空
+    @Published var unappliedPolish: String?
     @Published var errorMessage: String?
     /// 错误由缺少系统权限引起时，对应的权限项；UI 据此提供「前往授权」入口
     @Published var permissionIssue: PrivacyPane?
@@ -78,6 +86,12 @@ final class DictationController: ObservableObject {
             .store(in: &cancellables)
     }
 
+    /// 「即用」会话开始时让编辑器记下光标位置。窗口还没打开时没有编辑器响应，由第一段文字写入时定位
+    func anchorInEditor(_ session: ActiveSession) {
+        guard let editorRange = session.editorRange else { return }
+        NotificationCenter.default.post(name: .beginTranscriptionSession, object: editorRange)
+    }
+
     func insertTranscriptionText(_ newText: String, into session: ActiveSession) {
         let chunk = session.displayText(newText)
         guard !chunk.isEmpty else { return }
@@ -116,30 +130,55 @@ final class DictationController: ObservableObject {
         return finalText
     }
 
-    func applyPolish(_ polished: String, to session: ActiveSession) throws {
+    func applyPolish(_ polished: String, to session: ActiveSession) async throws {
         let raw = session.rawSessionText
         guard polished != raw else { return }
         if let anchor = session.editorRange {
-            guard anchor.replace(raw, with: polished) else { throw PolishError.editorChanged }
+            let deadline = ContinuousClock.now + Self.compositionWaitLimit
+            while anchor.isComposing, ContinuousClock.now < deadline {
+                try await Task.sleep(for: Self.compositionPollInterval)
+            }
+            try Task.checkCancellation()
+            do {
+                try anchor.replace(raw, with: polished)
+            } catch {
+                // 只记原因和位置数字，不记听写内容
+                Self.logger.error("整理稿未替换：\(error.rawValue, privacy: .public) \(anchor.editDetail, privacy: .public)")
+                unappliedPolish = polished
+                throw PolishError.notReplaced(error)
+            }
             lastPolishedSession = LastPolishedSession(rawText: raw, polishedText: polished, timestamp: Date(), editorRange: anchor)
         }
         session.polishedText = polished
     }
 
     enum PolishError: LocalizedError {
-        case editorChanged
+        case notReplaced(SessionEditorRange.Failure)
         case missingKey(String)
         var errorDescription: String? {
             switch self {
-            case .editorChanged: String(localized: "Can’t find this dictation in the text. Copy the verbatim version from History.")
+            case .notReplaced(.edited): String(localized: "This dictation’s text was changed while you were dictating.")
+            case .notReplaced(.composing): String(localized: "The input method still had unfinished text.")
+            case .notReplaced(.editorClosed): String(localized: "The main window was closed during dictation.")
+            case .notReplaced(.mismatch): String(localized: "The text in the editor doesn’t match the dictation.")
             case .missingKey(let provider): String(localized: "No API key for the \(provider) text model. Add one in Settings > Account.")
             }
         }
     }
 
+    static func polishFailureText(_ error: Error) -> String {
+        if case PolishError.notReplaced = error {
+            String(localized: "Kept the verbatim text. The polished text wasn’t inserted: \(error.localizedDescription)")
+        } else {
+            String(localized: "Kept the verbatim text. Polishing failed: \(error.localizedDescription)")
+        }
+    }
+
     func restoreLastPolishedSession() {
         guard let snapshot = lastPolishedSession else { return }
-        guard snapshot.editorRange.replace(snapshot.polishedText, with: snapshot.rawText) else {
+        do {
+            try snapshot.editorRange.replace(snapshot.polishedText, with: snapshot.rawText)
+        } catch {
             errorMessage = String(localized: "The polished text was edited or can’t be found. You can click “Copy Verbatim” instead.")
             return
         }
@@ -181,7 +220,7 @@ final class DictationController: ObservableObject {
     func updateTranscriptionHypothesisText(_ newText: String, in session: ActiveSession) {
         guard session.insertionMode == .app else { return }
         let filteredText = session.displayText(newText)
-        let notification = TranscriptionTextNotification(text: filteredText)
+        let notification = TranscriptionTextNotification(text: filteredText, editorRange: session.editorRange)
         let previous = session.displayedHypothesis
         notification.previousDocument = previous?.document
         notification.previousRange = previous?.range
@@ -224,6 +263,7 @@ final class DictationController: ObservableObject {
         isMicrophoneActive = true
         errorMessage = nil
         permissionIssue = nil
+        unappliedPolish = nil
         micInfoText = nil
         diagnosticsStore.clear()
         micQueueDepth = 0
@@ -246,6 +286,7 @@ final class DictationController: ObservableObject {
         }
 
         let output = ActiveSession(insertionMode: Self.insertionModeFromDefaults(), route: .configured(for: client.modelName))
+        anchorInEditor(output)
         let session = MicSession()
         micSession = session
         let gate = session.failureGate
@@ -653,11 +694,11 @@ final class DictationController: ObservableObject {
                 let result = try await generatePolishedText(output.rawSessionText, preset: preset)
                 guard micSession === session else { return }
                 try Task.checkCancellation()
-                try applyPolish(result, to: output)
+                try await applyPolish(result, to: output)
             } catch {
                 guard micSession === session else { return }
                 finishMicrophoneDictation(outcome: .failed, endedAt: endedAt,
-                                           error: String(localized: "Kept the verbatim text. Polishing failed: \(error.localizedDescription)"))
+                                           error: Self.polishFailureText(error))
                 return
             }
         }

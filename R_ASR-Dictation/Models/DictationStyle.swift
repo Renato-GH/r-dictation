@@ -67,6 +67,7 @@ final class ActiveSession {
     let startedAt = Date()
     let insertionMode: InsertionMode
     let route: DictationRoute
+    /// 应用内「即用」（含原生精简）的固定写入位置；「原话」为 nil，跟随光标
     let editorRange: SessionEditorRange?
     let externalTarget: ExternalPasteTarget?
     var rawSessionText = ""
@@ -84,7 +85,7 @@ final class ActiveSession {
         self.insertionMode = insertionMode
         self.route = route
         externalTarget = insertionMode == .external && route.chatPreset != nil ? ExternalPasteTarget() : nil
-        editorRange = insertionMode == .app && route.chatPreset != nil ? SessionEditorRange() : nil
+        editorRange = insertionMode == .app && route != .verbatim ? SessionEditorRange() : nil
     }
 }
 
