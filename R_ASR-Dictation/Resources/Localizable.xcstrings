@@ -106,34 +106,6 @@
         }
       }
     },
-    "%lld files selected (click to view)" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld file selected (click to view)"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld files selected (click to view)"
-                }
-              }
-            }
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已选择 %lld 个文件 (点击查看)"
-          }
-        }
-      }
-    },
     "%lld hr" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1043,16 +1015,6 @@
         }
       }
     },
-    "File:" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "文件："
-          }
-        }
-      }
-    },
     "Finishing" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1229,6 +1191,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "历史详情"
+          }
+        }
+      }
+    },
+    "Hotword Set" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "热词集合"
           }
         }
       }
@@ -1589,6 +1561,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "麦克风听写"
+          }
+        }
+      }
+    },
+    "Mode" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "功能"
           }
         }
       }
@@ -2326,16 +2308,6 @@
         }
       }
     },
-    "Set" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "集合"
-          }
-        }
-      }
-    },
     "Set Name" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2402,6 +2374,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "启用模拟失败"
+          }
+        }
+      }
+    },
+    "Skip the failed segment and go on with the rest of the recording" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跳过失败的这一段，继续处理后面的录音"
           }
         }
       }

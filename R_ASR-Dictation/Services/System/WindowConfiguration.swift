@@ -28,7 +28,6 @@ struct WindowPreferences {
     @MainActor
     func apply(to window: NSWindow) {
         window.titlebarAppearsTransparent = true
-        window.titleVisibility = .visible
         window.styleMask.insert(.fullSizeContentView)
         window.isMovableByWindowBackground = false
 

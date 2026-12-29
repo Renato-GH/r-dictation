@@ -4,6 +4,10 @@ import SwiftUI
 // MARK: - Layout Constants
 
 enum LayoutConstants {
+    static let barItemSpacing: CGFloat = 8
+    static let sectionSpacing: CGFloat = 12
+    static let hotwordsPickerMaxWidth: CGFloat = 160
+    static let messageLineLimit: Int = 6
     static let editorBorderCornerRadius: CGFloat = 8
     static let magicBorderCornerRadius: CGFloat = 16
     static let magicBorderGlowLineWidth: CGFloat = 30
@@ -12,7 +16,6 @@ enum LayoutConstants {
     static let magicBorderExtraPadding: CGFloat = 10
     static let magicBorderRotationDuration: Double = 20.0
     static let settingsSliderMaxWidth: CGFloat = 180
-    static let statusFontScale: CGFloat = 1.25
     static let fontPointSizeMin: Int = 8
     static let fontPointSizeMax: Int = 72
     static let enhancementHighlightOpacity: Double = 0.4

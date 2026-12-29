@@ -6,352 +6,293 @@ import SwiftUI
 
 // MARK: - UI Components Breakdown
 private extension ContentView {
-    // Settings view components removed
-    
-    @ViewBuilder
-    var statusDisplayView: some View {
-        HStack(spacing: 8) {
-            // 左上角置顶开关
-            Toggle(isOn: $windowAlwaysOnTopEnabled) {
-                Image(systemName: windowAlwaysOnTopEnabled ? "pin.fill" : "pin")
-                    .font(uiFont)
+    /// 主界面统一的文字按钮样式
+    func barButton(_ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(uiFont)
+        }
+        .pointingHandCursor()
+        .buttonStyle(.bordered)
+    }
+
+    var isBusy: Bool {
+        dictation.isMicrophoneActive || dictation.isFileTranscriptionActive
+    }
+
+    var isTextEmpty: Bool {
+        dictation.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    // MARK: 工具栏：功能切换居中，窗口级入口靠右
+
+    @ToolbarContentBuilder
+    var toolbarContent: some ToolbarContent {
+        ToolbarItem(placement: .principal) {
+            Picker("Mode", selection: $panelMode) {
+                ForEach(MainPanelMode.allCases, id: \.self) { Text($0.title).tag($0) }
             }
-            .toggleStyle(.button)
-            .buttonStyle(.borderless)
+            .labelsHidden()
+            .pickerStyle(.segmented)
+            // 任务进行中不允许切走，否则「结束／停止」会被藏起来
+            .disabled(isBusy)
+        }
+
+        ToolbarItemGroup(placement: .primaryAction) {
+            Toggle(isOn: $windowAlwaysOnTopEnabled) {
+                Label("Keep Window on Top", systemImage: windowAlwaysOnTopEnabled ? "pin.fill" : "pin")
+            }
             .help(windowAlwaysOnTopEnabled ? "Don’t Keep Window on Top" : "Keep Window on Top")
-            
-            Spacer()
-            
-            HStack(spacing: 8) {
+
+            Button(action: { openWindow(id: "dashboard") }) {
+                Label("Open Dashboard", systemImage: "chart.bar")
+            }
+            .help("Open Dashboard")
+
+            Button(action: {
+                settingsSelectedTabRaw = SettingsTab.dictation.rawValue
+                openSettings()
+            }) {
+                Label("Open Settings", systemImage: "gearshape")
+            }
+            .help("Open Settings")
+        }
+    }
+
+    // MARK: 控制区：第一行随功能切换，第二行的输出选项两种功能共用
+
+    @ViewBuilder
+    var controlPanelView: some View {
+        GroupBox {
+            VStack(alignment: .leading, spacing: LayoutConstants.barItemSpacing) {
+                HStack(spacing: LayoutConstants.barItemSpacing) {
+                    switch panelMode {
+                    case .dictation: dictationControls
+                    case .file: fileControls
+                    }
+                    Spacer(minLength: LayoutConstants.barItemSpacing)
+                    statusView
+                }
+                outputOptionsView
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    @ViewBuilder
+    var dictationControls: some View {
+        if dictation.status == .waitingDecision {
+            barButton("Continue") {
+                Task { await dictation.resolveFailureDecision(.continueSkipSegment) }
+            }
+            .help("Skip the failed segment and go on with the rest of the recording")
+            barButton("Stop") {
+                Task { await dictation.resolveFailureDecision(.stop) }
+            }
+        } else if dictation.isMicrophoneActive {
+            // 「收尾中」不能禁用：不可重试的错误点「继续」后状态已是收尾中，但仍在录音，要靠它结束
+            barButton("End Dictation") { dictation.stopMicrophoneDictation() }
+                .disabled(dictation.status == .polishing)
+            barButton("Stop") { dictation.terminateMicrophoneDictation() }
+                .help("Stop this dictation right away, without waiting")
+        } else {
+            barButton("Start Dictation") { dictation.startMicrophoneDictation() }
+                .disabled(isBusy)
+            Text(hotkeyDisplayText)
+                .foregroundStyle(.secondary)
+                .font(uiFont)
+                .lineLimit(1)
+        }
+    }
+
+    @ViewBuilder
+    var fileControls: some View {
+        if dictation.isFileTranscriptionActive {
+            barButton("Stop") { stopTranscription() }
+                .disabled(transcriptionTask == nil)
+        } else {
+            barButton("Choose Audio") { isFileSelectionSheetPresented = true }
+            barButton("Transcribe") { startTranscription() }
+                .disabled(selectedFileURLs.isEmpty || isBusy)
+            selectedFilesLabel
+        }
+    }
+
+    @ViewBuilder
+    var selectedFilesLabel: some View {
+        Group {
+            if selectedFileURLs.isEmpty {
+                Text("None")
+                    .foregroundStyle(.secondary)
+            } else if selectedFileURLs.count == 1 {
+                Text(selectedFileURLs[0].lastPathComponent)
+                    .help(selectedFileURLs[0].lastPathComponent)
+            } else {
+                Button("\(selectedFileURLs.count) files selected") { isFileSelectionSheetPresented = true }
+                    .buttonStyle(.link)
+                    .pointingHandCursor()
+            }
+        }
+        .font(uiFont)
+        .lineLimit(1)
+        .truncationMode(.middle)
+    }
+
+    @ViewBuilder
+    var statusView: some View {
+        HStack(spacing: LayoutConstants.barItemSpacing) {
+            if let micInfoText = dictation.micInfoText {
+                Text(micInfoText)
+                    .foregroundStyle(.secondary)
+                    .font(uiFont)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .help(micInfoText)
+            }
+            HStack(spacing: LayoutConstants.barItemSpacing) {
                 StatusIndicatorSymbol(
                     systemName: statusSymbolName,
                     color: statusSymbolColor,
                     isPulsing: appearanceStatusAnimationEnabled && dictation.status == .recording
                 )
                 Text(dictation.status.text)
-                    .font(.system(size: effectiveStatusFontPointSize, weight: .semibold))
+                    .fontWeight(.semibold)
+            }
+            .font(uiFont)
+            .fixedSize()
+        }
+    }
+
+    @ViewBuilder
+    var outputOptionsView: some View {
+        HStack(spacing: LayoutConstants.barItemSpacing) {
+            Picker("Output Style", selection: $styleMode) {
+                ForEach(DictationStyleMode.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
+            .labelsHidden()
+            .pickerStyle(.segmented)
+            .fixedSize()
+            .disabled(isBusy)
+
+            if styleMode == .polished {
+                Picker("Preset", selection: $preset) {
+                    ForEach(PolishedPreset.allCases, id: \.self) { Text($0.title).tag($0) }
+                }
+                .labelsHidden()
+                .fixedSize()
+                .disabled(isBusy)
+
+                Text(DictationRoute.resolve(mode: styleMode, preset: preset, strategy: strategy,
+                                            model: selectedASRModel) == .native ? "Built-in clean-up" : "Text model")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
             }
 
-            if let enhancementRunningText {
-                HStack(spacing: 8) {
-                    ProgressView()
-                    Text(enhancementRunningText)
-                        .foregroundStyle(.secondary)
-                        .font(uiFont)
+            Spacer(minLength: LayoutConstants.barItemSpacing)
+
+            Toggle("Hotwords", isOn: $hotwordsStore.isEnabled)
+                .fixedSize()
+            Picker("Hotword Set", selection: $hotwordsStore.selectedSetName) {
+                ForEach(hotwordsStore.allSetNames, id: \.self) { name in
+                    Text(name).tag(name)
                 }
             }
+            .labelsHidden()
+            .frame(maxWidth: LayoutConstants.hotwordsPickerMaxWidth)
+            .fixedSize()
+        }
+        .font(uiFont)
+    }
 
-            if let micInfoText = dictation.micInfoText {
-                Text(micInfoText)
+    // MARK: 提示区：只在有错误或正在校对/改写时出现
+
+    @ViewBuilder
+    var messageView: some View {
+        if let enhancementRunningText {
+            HStack(spacing: LayoutConstants.barItemSpacing) {
+                ProgressView()
+                    .controlSize(.small)
+                Text(enhancementRunningText)
                     .foregroundStyle(.secondary)
                     .font(uiFont)
             }
+        }
 
-            // 状态区文字不用 .textSelection：可选中文字由独立的 AppKit 视图承载，
-            // 主窗口关闭后重新打开时偶发上下颠倒（已复现，内容更新后才恢复）；
-            // 错误提示改由右键菜单复制
-            if let errorMessage = dictation.errorMessage {
-                Text(errorMessage)
-                    .foregroundStyle(.red)
-                    .font(uiFont)
-                    .contextMenu {
-                        Button("Copy") { PasteService.copyToPasteboard(errorMessage) }
-                    }
-
-                if let pane = dictation.permissionIssue {
-                    Button("Allow \(pane.title)") {
-                        pane.requestAuthorization()
-                    }
-                    .font(uiFont)
-                }
-
-                if let unappliedPolish = dictation.unappliedPolish {
-                    Button(action: {
-                        PasteService.copyToPasteboard(unappliedPolish)
-                    }) {
-                        Text("Copy Polished Text")
-                            .font(uiFont)
-                    }
-                    .pointingHandCursor()
-                    .buttonStyle(.bordered)
-                }
+        if let errorMessage = dictation.errorMessage {
+            // 按钮放在文字下方：权限提示较长，并排会把处理步骤截掉
+            errorText(errorMessage)
+            if let pane = dictation.permissionIssue {
+                barButton("Allow \(pane.title)") { pane.requestAuthorization() }
             }
-
-            if let enhancementErrorMessage {
-                Text(enhancementErrorMessage)
-                    .foregroundStyle(.red)
-                    .font(uiFont)
-                    .contextMenu {
-                        Button("Copy") { PasteService.copyToPasteboard(enhancementErrorMessage) }
-                    }
+            if let unappliedPolish = dictation.unappliedPolish {
+                barButton("Copy Polished Text") { PasteService.copyToPasteboard(unappliedPolish) }
             }
+        }
 
-            Spacer()
+        if let enhancementErrorMessage {
+            errorText(enhancementErrorMessage)
         }
     }
-    
-    @ViewBuilder
-    var controlPanelView: some View {
-        HStack(alignment: .top, spacing: 12) {
-            GroupBox {
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        Text("Live Dictation")
-                            .font(uiFont)
-                        Text(hotkeyDisplayText)
-                            .foregroundStyle(.secondary)
-                            .font(uiFont)
-                        Spacer()
-                        Button(action: { openWindow(id: "dashboard") }) {
-                            Image(systemName: "chart.bar")
-                                .font(uiFont)
-                        }
-                        .pointingHandCursor()
-                        .buttonStyle(.borderless)
-                        .help("Open Dashboard")
-                        Button(action: {
-                            settingsSelectedTabRaw = SettingsTab.dictation.rawValue
-                            openSettings()
-                        }) {
-                            Image(systemName: "gearshape")
-                                .font(uiFont)
-                        }
-                        .pointingHandCursor()
-                        .buttonStyle(.borderless)
-                        .help("Open Settings")
-                    }
 
-                    HStack(spacing: 8) {
-                        Button(action: {
-                            dictation.startMicrophoneDictation()
-                        }) {
-                            Text("Start Dictation")
-                                .font(uiFont)
-                        }
-                        .pointingHandCursor()
-                        .buttonStyle(.bordered)
-                        .disabled(dictation.isMicrophoneActive || dictation.isFileTranscriptionActive)
-
-                        Button(action: {
-                            dictation.stopMicrophoneDictation()
-                        }) {
-                            Text("End Dictation")
-                                .font(uiFont)
-                        }
-                        .pointingHandCursor()
-                        .buttonStyle(.bordered)
-                        .disabled(!dictation.isMicrophoneActive)
-
-                        Button(action: {
-                            dictation.terminateMicrophoneDictation()
-                        }) {
-                            Text("Stop")
-                                .font(uiFont)
-                        }
-                        .pointingHandCursor()
-                        .buttonStyle(.bordered)
-                        .disabled(!dictation.isMicrophoneActive)
-                        .help("Stop this dictation right away, without waiting")
-
-                        Spacer()
-                    }
-
-                    Picker("Output Style", selection: $styleMode) {
-                        ForEach(DictationStyleMode.allCases, id: \.self) { Text($0.title).tag($0) }
-                    }
-                    .labelsHidden()
-                    .pickerStyle(.segmented)
-                    .controlSize(.small)
-                    .disabled(dictation.isMicrophoneActive || dictation.isFileTranscriptionActive)
-
-                    if styleMode == .polished {
-                        HStack {
-                            Picker("Preset", selection: $preset) {
-                                ForEach(PolishedPreset.allCases, id: \.self) { Text($0.title).tag($0) }
-                            }
-                            .labelsHidden()
-                            .disabled(dictation.isMicrophoneActive || dictation.isFileTranscriptionActive)
-                            Text(DictationRoute.resolve(mode: styleMode, preset: preset, strategy: strategy,
-                                                        model: selectedASRModel) == .native ? "Built-in clean-up" : "Text model")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        .controlSize(.small)
-                    }
-
-                    HStack {
-                        Toggle("Hotwords", isOn: $hotwordsStore.isEnabled)
-                            .font(uiFont)
-                        Picker("Set", selection: $hotwordsStore.selectedSetName) {
-                            ForEach(hotwordsStore.allSetNames, id: \.self) { name in
-                                Text(name).tag(name)
-                                    .font(uiFont)
-                            }
-                        }
-                        .font(uiFont)
-                        .frame(width: 120)
-                        
-                        Spacer()
-                    }
-
-                    if dictation.status == .waitingDecision {
-                        HStack(spacing: 8) {
-                            Button(action: {
-                                Task {
-                                    await dictation.resolveFailureDecision(.continueSkipSegment)
-                                }
-                            }) {
-                                Text("Continue")
-                                    .font(uiFont)
-                            }
-                            .pointingHandCursor()
-                            .buttonStyle(.bordered)
-
-                            Button(action: {
-                                Task {
-                                    await dictation.resolveFailureDecision(.stop)
-                                }
-                            }) {
-                                Text("Stop")
-                                    .font(uiFont)
-                            }
-                            .pointingHandCursor()
-                            .buttonStyle(.bordered)
-
-                            Spacer()
-                        }
-                    }
-                }
+    /// 不用 .textSelection：可选中文字由独立的 AppKit 视图承载，主窗口关闭后重新打开时
+    /// 偶发上下颠倒（已复现，内容更新后才恢复），改由右键菜单复制。
+    /// 行数须设上限：不限行数会抬高窗口的最小高度，出错时把窗口撑大
+    func errorText(_ message: String) -> some View {
+        Text(message)
+            .foregroundStyle(.red)
+            .font(uiFont)
+            .lineLimit(LayoutConstants.messageLineLimit)
+            .help(message)
+            .contextMenu {
+                Button("Copy") { PasteService.copyToPasteboard(message) }
             }
-            .frame(maxWidth: .infinity)
-
-            GroupBox {
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        Text("Audio File Transcription")
-                            .font(uiFont)
-                        Spacer()
-                    }
-                        
-                    HStack(spacing: 8) {
-                        Button(action: {
-                            isFileSelectionSheetPresented = true
-                        }) {
-                            Text("Choose Audio")
-                                .font(uiFont)
-                        }
-                        .pointingHandCursor()
-                        .buttonStyle(.bordered)
-
-                        Button(action: {
-                            startTranscription()
-                        }) {
-                            Text("Transcribe")
-                                .font(uiFont)
-                        }
-                        .pointingHandCursor()
-                        .buttonStyle(.bordered)
-                        .disabled(selectedFileURLs.isEmpty || dictation.isFileTranscriptionActive || dictation.isMicrophoneActive)
-                        
-                        Button(action: {
-                            stopTranscription()
-                        }) {
-                            Text("Stop")
-                                .font(uiFont)
-                        }
-                        .pointingHandCursor()
-                        .buttonStyle(.bordered)
-                        .disabled(transcriptionTask == nil)
-
-                        Spacer()
-                    }
-
-                    HStack {
-                        Text("File:")
-                            .foregroundStyle(.secondary)
-                            .font(uiFont)
-
-                        if selectedFileURLs.isEmpty {
-                            Text("None")
-                                .font(uiFont)
-                        } else if selectedFileURLs.count == 1 {
-                            Text(selectedFileURLs[0].lastPathComponent)
-                                .lineLimit(1)
-                                .truncationMode(.middle)
-                                .font(uiFont)
-                        } else {
-                            Text("\(selectedFileURLs.count) files selected (click to view)")
-                                .font(uiFont)
-                                .onTapGesture {
-                                    isFileSelectionSheetPresented = true
-                                }
-                                .foregroundColor(.accentColor)
-                        }
-
-                        Spacer()
-                    }
-                }
-            }
-            .frame(maxWidth: .infinity)
-        }
     }
-    
+
+    // MARK: 编辑区
+
     @ViewBuilder
     var editorView: some View {
-        HStack(alignment: .bottom) {
-            AutoScrollingTextEditor(
-                text: Binding(get: { dictation.text }, set: { dictation.text = $0 }),
-                selectedRange: $selectedEditorRange,
-                font: NSFont.systemFont(ofSize: effectiveEditorFontPointSize),
-                undoManager: editorUndoManager
-            )
-            .textSelection(.enabled)
-            .focused($isEditorFocused)
-            .frame(maxWidth: .infinity, minHeight: 200)
-            .overlay(
-                RoundedRectangle(cornerRadius: LayoutConstants.editorBorderCornerRadius, style: .continuous)
-                    .stroke(Color(nsColor: .separatorColor))
-            )
-
-            VStack(alignment: .trailing, spacing: 8) {
-                Button(action: {
-                    startProofread()
-                }) {
-                    Text("Proofread")
-                        .font(uiFont)
-                }
-                .pointingHandCursor()
-                .buttonStyle(.bordered)
-                .disabled(isEnhancementRunning || dictation.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-
-                Button(action: {
-                    prepareRewrite()
-                }) {
-                    Text("Rewrite")
-                        .font(uiFont)
-                }
-                .pointingHandCursor()
-                .buttonStyle(.bordered)
-                .disabled(isEnhancementRunning || dictation.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-
-                if let snapshot = dictation.lastPolishedSession {
-                    Button("Restore Verbatim") { dictation.restoreLastPolishedSession() }
-                    Button("Copy Verbatim") { PasteService.copyToPasteboard(snapshot.rawText) }
-                }
-
-                Button(action: {
-                    let pasteboard = NSPasteboard.general
-                    pasteboard.clearContents()
-                    pasteboard.setString(dictation.text, forType: .string)
-                }) {
-                    Text("Copy")
-                        .font(uiFont)
-                }
-                .pointingHandCursor()
-            }
-        }
+        AutoScrollingTextEditor(
+            text: Binding(get: { dictation.text }, set: { dictation.text = $0 }),
+            selectedRange: $selectedEditorRange,
+            font: NSFont.systemFont(ofSize: effectiveEditorFontPointSize),
+            undoManager: editorUndoManager
+        )
+        .textSelection(.enabled)
+        .focused($isEditorFocused)
+        .frame(maxWidth: .infinity, minHeight: 200)
+        .clipShape(RoundedRectangle(cornerRadius: LayoutConstants.editorBorderCornerRadius, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: LayoutConstants.editorBorderCornerRadius, style: .continuous)
+                .stroke(Color(nsColor: .separatorColor))
+        )
     }
-    
+
+    // MARK: 底栏：左侧处理文字，右下角固定为「复制」；临时出现的原话按钮不推动其他按钮
+
+    @ViewBuilder
+    var editorActionBar: some View {
+        HStack(spacing: LayoutConstants.barItemSpacing) {
+            barButton("Proofread") { startProofread() }
+                .disabled(isEnhancementRunning || isTextEmpty)
+            barButton("Rewrite") { prepareRewrite() }
+                .disabled(isEnhancementRunning || isTextEmpty)
+
+            if let snapshot = dictation.lastPolishedSession {
+                Divider()
+                barButton("Restore Verbatim") { dictation.restoreLastPolishedSession() }
+                barButton("Copy Verbatim") { PasteService.copyToPasteboard(snapshot.rawText) }
+            }
+
+            Spacer(minLength: LayoutConstants.barItemSpacing)
+
+            barButton("Copy") { PasteService.copyToPasteboard(dictation.text) }
+                .disabled(isTextEmpty)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
     @ViewBuilder
     var backgroundView: some View {
         ZStack {
@@ -374,6 +315,17 @@ private extension ContentView {
             MagicGlowBorderFrame()
                 .id(windowLevelChangeID) // 强制在窗口层级变化时重新渲染
                 .ignoresSafeArea()
+        }
+    }
+}
+
+private enum MainPanelMode: CaseIterable {
+    case dictation, file
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .dictation: "Live Dictation"
+        case .file: "Audio File Transcription"
         }
     }
 }
@@ -415,6 +367,7 @@ private enum DynamicTypeChoice: String, CaseIterable, Identifiable {
 }
 
 struct ContentView: View {
+    @State private var panelMode: MainPanelMode = .dictation
     @State private var selectedFileURLs: [URL] = [] // 改为数组
     @State private var isFileSelectionSheetPresented = false
     @State private var transcriptionTask: Task<Void, Never>?
@@ -493,10 +446,6 @@ struct ContentView: View {
     private var effectiveEditorFontPointSize: CGFloat {
         let size = editorFontPointSize > 0 ? editorFontPointSize : Double(NSFont.systemFontSize)
         return CGFloat(size)
-    }
-
-    private var effectiveStatusFontPointSize: CGFloat {
-        effectiveUIFontPointSize * LayoutConstants.statusFontScale
     }
 
     private var hotkeyDisplayText: String {
@@ -579,14 +528,11 @@ struct ContentView: View {
 
     var body: some View {
         withUnifiedFont {
-            VStack(alignment: .leading, spacing: 12) {
-                // Settings view removed
-                
-                statusDisplayView
-                
+            VStack(alignment: .leading, spacing: LayoutConstants.sectionSpacing) {
                 controlPanelView
-                
+                messageView
                 editorView
+                editorActionBar
 
                 Text("Transcripts and rewrites are AI-generated and can be wrong")
                     .font(.caption)
@@ -642,6 +588,10 @@ struct ContentView: View {
         // .onChange(of: isParametersExpanded) { _ in
         //     requestClampWindow()
         // }
+        .toolbar { toolbarContent }
+        // 标题隐藏后功能切换才能居中；窗口名仍用于「窗口」菜单
+        .toolbar(removing: .title)
+        .onChange(of: dictation.isMicrophoneActive) { showActivePanel() }
         .sheet(isPresented: $isFileSelectionSheetPresented) {
             FileSelectionView(selectedURLs: $selectedFileURLs)
         }
@@ -651,6 +601,8 @@ struct ContentView: View {
         }
         .onAppear {
             dictation.isMainWindowOpen = true
+            // 主窗口关闭时开始听写会先开始、再开窗，此时收不到 onChange
+            showActivePanel()
             if uiFontPointSize <= 0 { uiFontPointSize = Double(NSFont.systemFontSize) }
             if editorFontPointSize <= 0 { editorFontPointSize = Double(NSFont.systemFontSize) }
             if uiFontPointSizeText.isEmpty { uiFontPointSizeText = String(Int(effectiveUIFontPointSize.rounded())) }
@@ -689,6 +641,16 @@ struct ContentView: View {
     // private func clampWindowToVisibleFrame() { ... }
     // private static func clamp(window: NSWindow) { ... }
     // private final class WindowClampObserver: NSObject { ... }
+
+    /// 任务进行中切换被禁用，必须停在对应面板才看得到「结束／停止」；
+    /// 快捷键和菜单栏随时可能开始听写
+    private func showActivePanel() {
+        if dictation.isMicrophoneActive {
+            panelMode = .dictation
+        } else if dictation.isFileTranscriptionActive {
+            panelMode = .file
+        }
+    }
 
     private func applyWindowPreferences() {
         guard let window = resolvedWindow else { return }
