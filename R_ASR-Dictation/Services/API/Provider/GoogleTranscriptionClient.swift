@@ -1,9 +1,12 @@
+@preconcurrency import AVFoundation
 import Foundation
+import os.log
 
 nonisolated struct GoogleTranscriptionClient: TranscriptionProvider {
     static let modelID = "gemini-transcribe-1"
     static let filesAPIThresholdBytes: Int64 = 15_000_000
     private static let vocabularyLimit = 1_000
+    private static let logger = Logger(subsystem: "io.github.renato-gh.R-ASR-Dictation", category: "GoogleTranscriptionClient")
 
     enum Mode: String, Sendable {
         case verbatim
@@ -42,7 +45,18 @@ nonisolated struct GoogleTranscriptionClient: TranscriptionProvider {
 
     private struct Response: Decodable {
         let status: String?
-        let steps: [Step]
+        /// 没识别出语音时 Google 会省略该字段
+        let steps: [Step]?
+    }
+
+    /// 只供空结果日志使用，与 Response 分开解码：用量字段变化不应影响转写
+    private struct UsageResponse: Decodable {
+        struct Usage: Decodable {
+            let total_input_tokens: Int?
+            let total_output_tokens: Int?
+        }
+
+        let usage: Usage?
     }
 
     private struct Event: Decodable {
@@ -160,7 +174,9 @@ nonisolated struct GoogleTranscriptionClient: TranscriptionProvider {
                     } else {
                         let body = try await bytesToString(bytes)
                         let text = try Self.parseText(body)
-                        if !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                            Self.logEmptyResult(body: body, fileURL: fileURL)
+                        } else {
                             continuation.yield(.complete(text))
                         }
                         continuation.yield(.done)
@@ -393,7 +409,32 @@ nonisolated struct GoogleTranscriptionClient: TranscriptionProvider {
               result.status == nil || result.status == "completed" else {
             throw TranscriptionError.malformedResponseBody(body)
         }
-        return try result.steps.flatMap { try $0.texts(body: body) }.joined()
+        guard let steps = result.steps else {
+            // 明确 completed 才当作「这段没有语音」，状态不明时仍报错
+            guard result.status == "completed" else {
+                throw TranscriptionError.malformedResponseBody(body)
+            }
+            return ""
+        }
+        return try steps.flatMap { try $0.texts(body: body) }.joined()
+    }
+
+    /// 空结果不再提示用户，留一条日志供排查漏识别：段长较长却没有输出时值得怀疑
+    private static func logEmptyResult(body: String, fileURL: URL) {
+        let usage = (try? JSONDecoder().decode(UsageResponse.self, from: Data(body.utf8)))?.usage
+        let inputTokens = usage?.total_input_tokens.map(String.init) ?? "unknown"
+        let outputTokens = usage?.total_output_tokens.map(String.init) ?? "unknown"
+        let duration = audioDuration(of: fileURL).map { String(format: "%.1f", $0) } ?? "unknown"
+        logger.notice("Empty transcription result: segment length (s) \(duration, privacy: .public), input tokens \(inputTokens, privacy: .public), output tokens \(outputTokens, privacy: .public)")
+    }
+
+    private static func audioDuration(of fileURL: URL) -> TimeInterval? {
+        fileURL.withSecurityScopedAccess {
+            guard let audioFile = try? AVAudioFile(forReading: fileURL) else { return nil }
+            let sampleRate = audioFile.processingFormat.sampleRate
+            guard sampleRate > 0 else { return nil }
+            return Double(audioFile.length) / sampleRate
+        }
     }
 
     private static func readStream(
