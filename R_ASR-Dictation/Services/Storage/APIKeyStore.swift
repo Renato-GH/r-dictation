@@ -74,7 +74,7 @@ struct APIKeyResolver {
 // MARK: - Keychain API Key Store
 
 enum KeychainAPIKeyStore {
-    private static let service = "io.github.renato-gh.R-ASR-Dictation"
+    private static let service = LocalDefaults.shared.keychainService ?? "io.github.renato-gh.R-ASR-Dictation"
 
     enum PeekResult: Equatable {
         case found

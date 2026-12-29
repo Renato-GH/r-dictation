@@ -6,7 +6,7 @@ import os.log
 
 @MainActor
 final class DictationController: ObservableObject {
-    private static let logger = Logger(subsystem: "io.github.renato-gh.R-ASR-Dictation", category: "DictationController")
+    private static let logger = Logger(subsystem: AppIdentity.bundleID, category: "DictationController")
     /// 输入法里未上屏的文字超过这么久没有变化，就不再等它
     private static let compositionWaitLimit: Duration = .seconds(5)
     /// 须短于连续打字时「上屏」到「下一次按键」的间隔，否则一直等不到空档

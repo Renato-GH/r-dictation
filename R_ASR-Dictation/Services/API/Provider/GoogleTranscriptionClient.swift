@@ -6,7 +6,7 @@ nonisolated struct GoogleTranscriptionClient: TranscriptionProvider {
     static let modelID = "gemini-transcribe-1"
     static let filesAPIThresholdBytes: Int64 = 15_000_000
     private static let vocabularyLimit = 1_000
-    private static let logger = Logger(subsystem: "io.github.renato-gh.R-ASR-Dictation", category: "GoogleTranscriptionClient")
+    private static let logger = Logger(subsystem: AppIdentity.bundleID, category: "GoogleTranscriptionClient")
 
     enum Mode: String, Sendable {
         case verbatim

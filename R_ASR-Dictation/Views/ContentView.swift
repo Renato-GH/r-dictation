@@ -453,9 +453,11 @@ struct ContentView: View {
                 editorView
                 editorActionBar
 
-                Text("Transcripts and rewrites are AI-generated and can be wrong")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                if LocalDefaults.shared.hidesAIContentNotice != true {
+                    Text("Transcripts and rewrites are AI-generated and can be wrong")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
         .padding()
         .padding(appearanceMagicBorderEnabled ? LayoutConstants.magicBorderExtraPadding : 0)
@@ -1254,9 +1256,11 @@ struct TextEnhancementReviewSheet: View {
             )
             .frame(minHeight: LayoutConstants.enhancementReviewTextMinHeight)
 
-            Text("This result is AI-generated and can be wrong")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            if LocalDefaults.shared.hidesAIContentNotice != true {
+                Text("This result is AI-generated and can be wrong")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
 
             if let errorMessage = state.errorMessage {
                 Text(errorMessage)

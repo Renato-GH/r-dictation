@@ -34,3 +34,7 @@ temp/
 
 # 构建产物（xcodebuild -derivedDataPath）
 build/
+
+# 自己的签名设置和默认值
+Local.xcconfig
+LocalDefaults.json

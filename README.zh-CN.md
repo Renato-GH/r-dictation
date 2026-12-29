@@ -70,9 +70,14 @@
 ## 从源码构建
 
 1. 克隆本仓库，用 Xcode 打开 `R_ASR-Dictation.xcodeproj`。
-2. 选中 target `R_ASR-Dictation`，打开 **Signing & Capabilities**。
-3. 选择你自己的 Team，并把 bundle ID `io.github.renato-gh.R-ASR-Dictation` 改成你自己的。
-4. 选择 scheme `R_ASR-Dictation` 和 **My Mac**，然后运行。
+2. 在 `Config.xcconfig` 旁边新建 `Local.xcconfig`，写上你自己的 Team 和 bundle ID（Git 会忽略这个文件）。
+
+   ```
+   DEVELOPMENT_TEAM = 你的 Team ID
+   APP_BUNDLE_ID = com.yourname.R-ASR-Dictation
+   ```
+
+3. 选择 scheme `R_ASR-Dictation` 和 **My Mac**，然后运行。
 
 免费 Apple 账号就能在自己的 Mac 上运行，Xcode 会为它创建「Personal Team」。Apple 对免费账号有限制，例如[描述文件 7 天后过期](https://developer.apple.com/support/compare-memberships)，也不能用来分发 App。
 

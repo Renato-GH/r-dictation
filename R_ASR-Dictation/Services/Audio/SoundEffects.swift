@@ -49,9 +49,9 @@ final class SoundEffects {
     private static func candidateURLs(for cue: SoundCue) -> [URL] {
         switch cue {
         case .startDictation:
-            return [bundleURL("dictation_start.wav")].compactMap { $0 }
+            return ((LocalDefaults.shared.startSounds ?? []) + ["dictation_start.wav"]).compactMap(bundleURL)
         case .stopDictation:
-            return [bundleURL("dictation_stop.wav")].compactMap { $0 }
+            return ((LocalDefaults.shared.stopSounds ?? []) + ["dictation_stop.wav"]).compactMap(bundleURL)
         }
     }
 

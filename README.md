@@ -70,9 +70,14 @@ Provider documentation: [StepFun](https://platform.stepfun.ai/docs/en/api-refere
 ## Build from source
 
 1. Clone this repository and open `R_ASR-Dictation.xcodeproj` in Xcode.
-2. Select the `R_ASR-Dictation` target, then **Signing & Capabilities**.
-3. Choose your own team, and change the bundle identifier from `io.github.renato-gh.R-ASR-Dictation` to one of your own.
-4. Choose the `R_ASR-Dictation` scheme and **My Mac**, then run.
+2. Create `Local.xcconfig` next to `Config.xcconfig` with your own team and bundle ID. Git ignores this file.
+
+   ```
+   DEVELOPMENT_TEAM = YOUR_TEAM_ID
+   APP_BUNDLE_ID = com.yourname.R-ASR-Dictation
+   ```
+
+3. Choose the `R_ASR-Dictation` scheme and **My Mac**, then run.
 
 A free Apple Account is enough to run the app on your own Mac: Xcode creates a "Personal Team" for it. Apple limits free accounts, for example [provisioning profiles expire after 7 days](https://developer.apple.com/support/compare-memberships), and they cannot be used to distribute the app.
 

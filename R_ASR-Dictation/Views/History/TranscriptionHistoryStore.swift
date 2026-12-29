@@ -4,7 +4,7 @@ import os.log
 
 @MainActor
 final class TranscriptionHistoryStore: ObservableObject {
-    private static let log = OSLog(subsystem: "io.github.renato-gh.R-ASR-Dictation", category: "TranscriptionHistoryStore")
+    private static let log = OSLog(subsystem: AppIdentity.bundleID, category: "TranscriptionHistoryStore")
 
     @Published private(set) var records: [TranscriptionRecord] {
         didSet { persist() }
