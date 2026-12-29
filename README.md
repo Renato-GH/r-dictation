@@ -28,6 +28,7 @@ It is for Mac users who already have, or are willing to get, an API key from one
 - *Verbatim*: the transcript as returned
 - *Polished*: cleaned-up text with a general, developer-instruction or notes preset. The general preset can use the built-in clean-up modes of Google and Microsoft; everything else goes through the text model you selected
 - When a text model did the polishing, the verbatim version is kept and can be restored or copied
+- In the built-in editor, polished text goes where the cursor was when you started, even if you click elsewhere while dictating; verbatim text follows the cursor
 
 **Audio files**
 
@@ -49,7 +50,7 @@ Speech and text models are selected separately, so you can combine two providers
 | StepFun (default) | `stepaudio-2.5-asr` | `step-5`, `step-3.7-flash` | `STEPFUN_API_KEY` |
 | Z.AI | `glm-asr-2512` | `glm-5.3-flash` | `ZAI_API_KEY` |
 | Microsoft | `MAI-Transcribe-2.5` | – | `AZURE_FOUNDRY_API_KEY` |
-| Google | `gemini-transcribe-1` | `gemini-4-hydrogen` | `GEMINI_API_KEY` |
+| Google | `gemini-transcribe-1` | `gemini-helium` | `GEMINI_API_KEY` |
 | OpenAI | `gpt-transcribe` | `gpt-6-luna` | `OPENAI_API_KEY` |
 | DeepSeek | – | `deepseek-flash` | `DEEPSEEK_API_KEY` |
 | Inception | – | `mercury-3` | `INCEPTION_API_KEY` |

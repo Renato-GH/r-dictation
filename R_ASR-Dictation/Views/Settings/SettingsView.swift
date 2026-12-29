@@ -702,7 +702,7 @@ struct AccountSettingsView: View {
                 }
 
                 if chatModelProvider == .google {
-                    reasoningPicker($googleReasoningEffort, levels: GoogleTextEnhancementClient.efforts)
+                    reasoningPicker($googleReasoningEffort, levels: GoogleTextEnhancementClient.efforts(for: effectiveChatModel))
                 }
                 if chatModelProvider == .openAI {
                     reasoningPicker($openAIReasoningEffort, levels: OpenAITextEnhancementClient.efforts)
@@ -780,7 +780,11 @@ struct AccountSettingsView: View {
                 }
             }
         case .google:
-            Text("Gemini 4 always thinks. Reasoning and output share the token limit, so raise it for long text or higher reasoning effort.")
+            if GoogleTextEnhancementClient.efforts(for: effectiveChatModel).contains(.minimal) {
+                Text("Gemini Helium always thinks; “minimal” barely thinks and responds fastest. Reasoning and output share the token limit, so raise it for long text or higher reasoning effort.")
+            } else {
+                Text("Gemini 4 always thinks. Reasoning and output share the token limit, so raise it for long text or higher reasoning effort.")
+            }
         case .openAI:
             Text("For GPT-6 Luna, “none” turns thinking off. When it’s on, reasoning and output share the token limit.")
         case .microsoft:

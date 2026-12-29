@@ -28,6 +28,7 @@
 - **原话**：保留服务商返回的转写结果
 - **即用**：输出整理过的文字，可选通用整理、开发指令、笔记要点。通用整理可以直接用 Google 和 Microsoft 自带的精简模式，其余情况由你选定的文本模型处理
 - 由文本模型整理时会保留原话，可以恢复或复制
+- 在内置编辑器里，「即用」的文字写在开始听写时的光标处，中途点到别处也不影响；「原话」跟随光标
 
 **音频文件**
 
@@ -49,7 +50,7 @@
 | StepFun 阶跃星辰（默认） | `stepaudio-2.5-asr` | `step-5`、`step-3.7-flash` | `STEPFUN_API_KEY` |
 | Z.AI 智谱 | `glm-asr-2512` | `glm-5.3-flash` | `ZAI_API_KEY` |
 | Microsoft | `MAI-Transcribe-2.5` | – | `AZURE_FOUNDRY_API_KEY` |
-| Google | `gemini-transcribe-1` | `gemini-4-hydrogen` | `GEMINI_API_KEY` |
+| Google | `gemini-transcribe-1` | `gemini-helium` | `GEMINI_API_KEY` |
 | OpenAI | `gpt-transcribe` | `gpt-6-luna` | `OPENAI_API_KEY` |
 | DeepSeek | – | `deepseek-flash` | `DEEPSEEK_API_KEY` |
 | Inception | – | `mercury-3` | `INCEPTION_API_KEY` |

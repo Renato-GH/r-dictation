@@ -1,9 +1,15 @@
 import Foundation
 
 nonisolated struct GoogleTextEnhancementClient: TextEnhancementProvider {
-    static let defaultModel = "gemini-4-hydrogen"
+    static let defaultModel = "gemini-helium"
     static let effortPreference = "googleReasoningEffort"
-    static let efforts: [ChatReasoningEffort] = [.low, .medium, .high, .xhigh]
+
+    /// `minimal` 只有 gemini-helium 支持，其他 Gemini 4 模型返回 HTTP 400，
+    /// 「手动输入」的其他 Google 模型不能带上它
+    static func efforts(for model: String) -> [ChatReasoningEffort] {
+        let common: [ChatReasoningEffort] = [.low, .medium, .high, .xhigh]
+        return model.lowercased() == defaultModel ? [.minimal] + common : common
+    }
 
     let apiKey: String
     let model: String
@@ -25,7 +31,7 @@ nonisolated struct GoogleTextEnhancementClient: TextEnhancementProvider {
             url: URL(string: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions")!,
             apiKey: apiKey, model: model, tokenField: "max_tokens",
             reasoningEffort: ChatReasoningEffort.resolve(
-                UserDefaults.standard.string(forKey: Self.effortPreference), allowed: Self.efforts
+                UserDefaults.standard.string(forKey: Self.effortPreference), allowed: Self.efforts(for: model)
             ),
             text: text, mode: mode, instruction: instruction, hotwords: hotwords
         )

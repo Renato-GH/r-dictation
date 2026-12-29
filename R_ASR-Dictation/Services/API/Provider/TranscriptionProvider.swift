@@ -183,7 +183,8 @@ enum APIProvider: String, CaseIterable, Codable, Equatable {
         "deepseek-v4-flash": DeepSeekChatModelCatalog.defaultModel,
         "deepseek-v4-pro": DeepSeekChatModelCatalog.defaultModel,
         "mercury-2.5": InceptionChatModelCatalog.defaultModel,
-        "mercury-2": InceptionChatModelCatalog.defaultModel
+        "mercury-2": InceptionChatModelCatalog.defaultModel,
+        "gemini-4-hydrogen": GoogleTextEnhancementClient.defaultModel
     ]
 
     /// 根据模型 ID 反查所属服务商

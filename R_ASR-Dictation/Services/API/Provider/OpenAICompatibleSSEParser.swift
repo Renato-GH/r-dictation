@@ -1,7 +1,7 @@
 import Foundation
 
 nonisolated enum ChatReasoningEffort: String, CaseIterable, Sendable {
-    case none, low, medium, high, xhigh, max
+    case none, minimal, low, medium, high, xhigh, max
 
     static func resolve(_ rawValue: String?, allowed: [Self]) -> Self {
         guard let rawValue, let effort = Self(rawValue: rawValue), allowed.contains(effort) else {

@@ -3,7 +3,7 @@ import Foundation
 nonisolated struct OpenAITextEnhancementClient: TextEnhancementProvider {
     static let defaultModel = "gpt-6-luna"
     static let effortPreference = "openAIReasoningEffort"
-    static let efforts = ChatReasoningEffort.allCases
+    static let efforts: [ChatReasoningEffort] = [.none, .low, .medium, .high, .xhigh, .max]
 
     let apiKey: String
     let model: String
