@@ -7,9 +7,10 @@ import os.log
 @MainActor
 final class DictationController: ObservableObject {
     private static let logger = Logger(subsystem: "io.github.renato-gh.R-ASR-Dictation", category: "DictationController")
-    /// 整理稿返回时输入法还有未上屏的文字，最多等这么久再放弃替换
+    /// 输入法里未上屏的文字超过这么久没有变化，就不再等它
     private static let compositionWaitLimit: Duration = .seconds(5)
-    private static let compositionPollInterval: Duration = .milliseconds(100)
+    /// 须短于连续打字时「上屏」到「下一次按键」的间隔，否则一直等不到空档
+    private static let compositionPollInterval: Duration = .milliseconds(30)
 
     @Published var status: DictationStatus = .idle
     @Published var text: String = ""
@@ -92,6 +93,27 @@ final class DictationController: ObservableObject {
         NotificationCenter.default.post(name: .beginTranscriptionSession, object: editorRange)
     }
 
+    /// 组字期间改动编辑器会打断输入法，把拼音变成字母留在文中：写入前先等它上屏。
+    /// 每次按键都会重新计时，只有长时间没有变化才放弃等待；任务取消时立即返回
+    func waitForEditorComposition() async {
+        var last: String?
+        var deadline = ContinuousClock.now
+        while let current = Self.editorMarkedText(), !Task.isCancelled {
+            if current != last {
+                last = current
+                deadline = ContinuousClock.now + Self.compositionWaitLimit
+            }
+            guard ContinuousClock.now < deadline else { return }
+            try? await Task.sleep(for: Self.compositionPollInterval)
+        }
+    }
+
+    private static func editorMarkedText() -> String? {
+        let query = EditorCompositionQuery()
+        NotificationCenter.default.post(name: .queryEditorComposition, object: query)
+        return query.markedText
+    }
+
     func insertTranscriptionText(_ newText: String, into session: ActiveSession) {
         let chunk = session.displayText(newText)
         guard !chunk.isEmpty else { return }
@@ -134,10 +156,7 @@ final class DictationController: ObservableObject {
         let raw = session.rawSessionText
         guard polished != raw else { return }
         if let anchor = session.editorRange {
-            let deadline = ContinuousClock.now + Self.compositionWaitLimit
-            while anchor.isComposing, ContinuousClock.now < deadline {
-                try await Task.sleep(for: Self.compositionPollInterval)
-            }
+            await waitForEditorComposition()
             try Task.checkCancellation()
             do {
                 try anchor.replace(raw, with: polished)
@@ -445,11 +464,14 @@ final class DictationController: ObservableObject {
 
                 // .delta / .complete 的临时显示：应用内刷新假设文本；
                 // 外部整句模式即时插入增量；外部流式模式等定稿（不做无用计算）
-                @MainActor func showProvisionalSegment() {
+                @MainActor func showProvisionalSegment() async {
                     guard self.micSession === session else { return }
                     let effective = Self.segmentEffectiveText(segment: currentSegmentText, confirmedPrefix: confirmedTextAtSegmentStart)
                     output.provisionalText = output.displayText(effective)
                     if sessionInsertionMode == .app {
+                        // provisionalText 已先记下：等待期间被终止时，由 terminate 写入编辑器和历史
+                        await self.waitForEditorComposition()
+                        guard self.micSession === session else { return }
                         self.updateTranscriptionHypothesisText(effective, in: output)
                     } else if !useStreamMode, output.route.chatPreset == nil {
                         insertIncrement(Self.segmentEffectiveText(segment: currentSegmentText, confirmedPrefix: confirmedTextAtSegmentStart))
@@ -457,7 +479,8 @@ final class DictationController: ObservableObject {
                 }
 
                 // 段落定稿：.done / 流正常结束 / 失败后「停止」「跳过」四处共用
-                @MainActor func commitCurrentSegment() {
+                @MainActor func commitCurrentSegment() async {
+                    if sessionInsertionMode == .app { await self.waitForEditorComposition() }
                     guard self.micSession === session else { return }
                     output.provisionalText = ""
                     let effectiveSegmentText = Self.segmentEffectiveText(segment: currentSegmentText, confirmedPrefix: confirmedTextAtSegmentStart)
@@ -515,7 +538,7 @@ final class DictationController: ObservableObject {
                                 // 重叠合并会把叠字（「走走走」「谢谢谢谢」）当重叠吞掉
                                 candidateText += delta
                                 currentSegmentText = candidateText
-                                showProvisionalSegment()
+                                await showProvisionalSegment()
 
                                 if shouldDropOnce, !injected, !currentSegmentText.isEmpty {
                                     injected = true
@@ -526,15 +549,15 @@ final class DictationController: ObservableObject {
                             case .complete(let text):
                                 if firstDeltaAt == nil { firstDeltaAt = Date() }
                                 currentSegmentText = text
-                                showProvisionalSegment()
+                                await showProvisionalSegment()
 
                             case .done:
-                                commitCurrentSegment()
+                                await commitCurrentSegment()
                             }
                         }
 
                         if !currentSegmentText.isEmpty {
-                            commitCurrentSegment()
+                            await commitCurrentSegment()
                         }
 
                         let endedAt = Date()
@@ -625,7 +648,7 @@ final class DictationController: ObservableObject {
                             await stopSignal.requestStop()
                             await recorder.stop()
                             if !currentSegmentText.isEmpty {
-                                commitCurrentSegment()
+                                await commitCurrentSegment()
                             }
                             shouldProceedToNextSegment = true
                             captureTask.cancel()
@@ -633,7 +656,7 @@ final class DictationController: ObservableObject {
                             shouldEndAll = true
                         case .continueSkipSegment:
                             if !currentSegmentText.isEmpty {
-                                commitCurrentSegment()
+                                await commitCurrentSegment()
                             }
 
                             let isStopping = await stopSignal.isStopRequested()
@@ -729,6 +752,8 @@ final class DictationController: ObservableObject {
         if let output = activeSession, output.insertionMode == .app || output.route.chatPreset != nil,
            !output.provisionalText.isEmpty {
             output.rawSessionText += output.provisionalText
+            // 正在等输入法上屏时，这段文字还没显示到编辑器
+            updateTranscriptionHypothesisText(output.provisionalText, in: output)
             commitTranscriptionHypothesisText(in: output)
             output.provisionalText = ""
         }

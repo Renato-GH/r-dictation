@@ -850,6 +850,8 @@ struct ContentView: View {
                                     break
                                 }
 
+                                // 取消时等待立即返回，已收到的文字仍要写入，不在这里中断
+                                if insertionMode == .app { await dictation.waitForEditorComposition() }
                                 if currentSegmentText.count > lastDisplayedTextLength {
                                     let chunk = segmentJoinedText(String(currentSegmentText.dropFirst(lastDisplayedTextLength)),
                                                                   isSegmentStart: lastDisplayedTextLength == 0,

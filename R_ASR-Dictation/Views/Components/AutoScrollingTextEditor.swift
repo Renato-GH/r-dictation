@@ -5,6 +5,7 @@ import SwiftUI
 
 extension Notification.Name {
     static let beginTranscriptionSession = Notification.Name("beginTranscriptionSession")
+    static let queryEditorComposition = Notification.Name("queryEditorComposition")
     static let insertTranscriptionText = Notification.Name("insertTranscriptionText")
     static let updateTranscriptionHypothesisText = Notification.Name("updateTranscriptionHypothesisText")
     static let commitTranscriptionHypothesisText = Notification.Name("commitTranscriptionHypothesisText")
@@ -25,6 +26,11 @@ final class TranscriptionTextNotification {
         self.text = text
         self.editorRange = editorRange
     }
+}
+
+/// 主线程同步回执：可编辑的编辑器里正在组字时，填入未上屏的文字
+final class EditorCompositionQuery {
+    var markedText: String?
 }
 
 struct TextHighlightSegment: Equatable {
@@ -61,6 +67,29 @@ struct AutoScrollingTextEditor: NSViewRepresentable {
         Coordinator(self)
     }
 
+    /// 一段尚未定稿的临时文字
+    private final class Hypothesis {
+        weak var session: SessionEditorRange?
+
+        init(session: SessionEditorRange?) {
+            self.session = session
+        }
+    }
+
+    /// 撤销时把 range 换回 original
+    private final class ReplacementUndo {
+        var range: NSRange
+        let original: String
+        /// 写入的是哪段临时文字；文件转写为 nil
+        let hypothesis: Hypothesis?
+
+        init(range: NSRange, original: String, hypothesis: Hypothesis? = nil) {
+            self.range = range
+            self.original = original
+            self.hypothesis = hypothesis
+        }
+    }
+
     @MainActor
     class Coordinator: NSObject {
         var parent: AutoScrollingTextEditor
@@ -77,6 +106,10 @@ struct AutoScrollingTextEditor: NSViewRepresentable {
         /// 正在写入的「即用」会话：自己写入的文字由 include 登记，不当作用户编辑
         private var insertingSession: SessionEditorRange?
         var activeHypothesisRange: NSRange?
+        /// 与 activeHypothesisRange 同时有效；定稿后置 nil
+        private var hypothesis: Hypothesis?
+        /// 当前临时文字的撤销记录。其间没有别的编辑时随临时文字更新，整段只占一个撤销步骤；有别的编辑就另记一条
+        private var hypothesisUndo: ReplacementUndo?
         var lastHighlightRanges: [NSRange] = []
         var lastHighlightSegments: [TextHighlightSegment] = []
         var isHighlightEnabled: Bool = false
@@ -89,6 +122,13 @@ struct AutoScrollingTextEditor: NSViewRepresentable {
                 self,
                 selector: #selector(handleBeginSession(_:)),
                 name: .beginTranscriptionSession,
+                object: nil
+            )
+
+            NotificationCenter.default.addObserver(
+                self,
+                selector: #selector(handleQueryComposition(_:)),
+                name: .queryEditorComposition,
                 object: nil
             )
 
@@ -119,6 +159,18 @@ struct AutoScrollingTextEditor: NSViewRepresentable {
                 name: .resetTranscriptionHypothesisText,
                 object: nil
             )
+
+            for name in [Notification.Name.NSUndoManagerDidUndoChange, .NSUndoManagerDidRedoChange] {
+                NotificationCenter.default.addObserver(self, selector: #selector(handleUndoOrRedo(_:)), name: name, object: nil)
+            }
+        }
+
+        /// 撤销、重做不会及时发出 didChange：不立即同步回绑定的话，光标变化引起的刷新会用旧文本把结果写回去
+        @objc private func handleUndoOrRedo(_ notification: Notification) {
+            guard let textView, textView.isEditable,
+                  let undoManager = notification.object as? UndoManager, undoManager === textView.undoManager else { return }
+            syncTextFromView()
+            syncSelectionFromView()
         }
 
         @objc func storageDidEdit(_ notification: Notification) {
@@ -130,13 +182,10 @@ struct AutoScrollingTextEditor: NSViewRepresentable {
             for anchor in trackedRanges.allObjects where anchor !== insertingSession {
                 anchor.didEdit(previous: previous, delta: delta)
             }
-            if !changingHypothesis, var hypothesis = activeHypothesisRange {
-                if NSMaxRange(previous) <= hypothesis.location {
-                    hypothesis.location += delta
-                    activeHypothesisRange = hypothesis
-                } else if previous.location < NSMaxRange(hypothesis) {
-                    activeHypothesisRange = nil
-                }
+            if !changingHypothesis {
+                hypothesisUndo = nil
+                // 用户改了临时文字也继续跟踪：以识别结果为准，下一次更新整段替换，而不是另插一份造成重复
+                activeHypothesisRange = activeHypothesisRange?.tracking(edited: previous, delta: delta)
             }
         }
 
@@ -144,6 +193,12 @@ struct AutoScrollingTextEditor: NSViewRepresentable {
         @objc private func handleBeginSession(_ notification: Notification) {
             guard let textView, textView.isEditable, let session = notification.object as? SessionEditorRange else { return }
             session.begin(at: textView.selectedRange.location, in: self)
+        }
+
+        @objc private func handleQueryComposition(_ notification: Notification) {
+            guard let textView, textView.isEditable, textView.hasMarkedText(),
+                  let query = notification.object as? EditorCompositionQuery else { return }
+            query.markedText = (textView.string as NSString).substring(with: textView.markedRange())
         }
 
         @objc private func handleInsertText(_ notification: Notification) {
@@ -171,12 +226,8 @@ struct AutoScrollingTextEditor: NSViewRepresentable {
 
         @objc private func handleCommitHypothesisText(_ notification: Notification) {
             guard let textView, textView.isEditable else { return }
-            if let anchor = notification.object as? SessionEditorRange, let range = activeHypothesisRange {
-                anchor.include(range, in: self)
-                // 后面还有文字时登记撤销：否则此前在后面打字的撤销记录仍指向旧位置，Cmd+Z 会删错字
-                if range.length > 0, NSMaxRange(range) < (textView.string as NSString).length {
-                    registerInsertionUndo(range, in: textView)
-                }
+            if let range = activeHypothesisRange {
+                (notification.object as? SessionEditorRange)?.include(range, in: self)
             }
             commitHypothesisText()
         }
@@ -194,12 +245,12 @@ struct AutoScrollingTextEditor: NSViewRepresentable {
 
             // 设置标志位，防止 updateNSView 覆盖插入的文本
             isInsertingText = true
-            activeHypothesisRange = nil
+            commitHypothesisText()
 
             // NSRange 按 UTF-16 计长，须用 NSString length 而非 String.count
             // （Character 数对 emoji 等代理对字符偏短，撤销会删不干净）
             let inserted = NSRange(location: insertionLocation(for: editorRange, in: textView), length: (newText as NSString).length)
-            registerInsertionUndo(inserted, in: textView)
+            registerUndo(ReplacementUndo(range: inserted, original: ""), in: textView)
             write(newText, replacing: NSRange(location: inserted.location, length: 0), for: editorRange, in: textView)
             editorRange?.include(inserted, in: self)
 
@@ -216,20 +267,39 @@ struct AutoScrollingTextEditor: NSViewRepresentable {
             return min(location, (textView.string as NSString).length)
         }
 
-        /// 注册 undo 时捕获插入位置：执行撤销时按当时的插入范围删除，
-        /// 不能用已移动的光标反推（会删错位置或因负 range 静默失效）
-        private func registerInsertionUndo(_ range: NSRange, in textView: NSTextView) {
-            let undoManager = textView.undoManager
-            undoManager.groupingSeparately {
-                undoManager?.registerUndo(withTarget: self) { [weak textView] coordinator in
-                    guard let textView else { return }
-                    guard range.location >= 0, NSMaxRange(range) <= (textView.string as NSString).length else { return }
-                    textView.replaceCharacters(in: range, with: "")
-                    textView.setSelectedRange(NSRange(location: range.location, length: 0))
-                    // replaceCharacters 不发 didChange：不同步回绑定的话，下次刷新会把删掉的字写回来
-                    coordinator.syncTextFromView()
-                    coordinator.syncSelectionFromView()
+        /// 登记撤销，单独成一个步骤。每次听写写入都要登记：漏掉的话 Cmd+Z 会跳过听写去撤更早的编辑，
+        /// 而那些记录里的位置已被听写文字推移，会删错字甚至越界抛异常
+        private func registerUndo(_ record: ReplacementUndo, in textView: NSTextView) {
+            textView.breakUndoCoalescing()
+            textView.undoManager.groupingSeparately {
+                registerReplacement(record, in: textView)
+            }
+        }
+
+        /// 按记录的位置执行，不能用已移动的光标反推。执行时登记反向操作，使撤销与重做对称。
+        /// 不用 shouldChangeText 代为登记：它与打字的撤销记录混用时，重做会越界抛 NSRangeException
+        private func registerReplacement(_ record: ReplacementUndo, in textView: NSTextView) {
+            textView.undoManager?.registerUndo(withTarget: self) { [weak textView] coordinator in
+                guard let textView else { return }
+                let current = textView.string as NSString
+                let range = record.range
+                guard range.location >= 0, NSMaxRange(range) <= current.length else { return }
+                let restored = NSRange(location: range.location, length: (record.original as NSString).length)
+                let inverse = ReplacementUndo(range: restored, original: current.substring(with: range), hypothesis: record.hypothesis)
+                coordinator.registerReplacement(inverse, in: textView)
+
+                // 撤销或重做的是还没定稿的临时文字：按程序写入处理，下一次识别更新才会接着替换它，而不是再插一份
+                let active = record.hypothesis.flatMap { $0 === coordinator.hypothesis ? $0 : nil }
+                coordinator.changingHypothesis = active != nil
+                coordinator.insertingSession = active?.session
+                textView.replaceCharacters(in: range, with: record.original)
+                coordinator.changingHypothesis = false
+                coordinator.insertingSession = nil
+                if active != nil {
+                    coordinator.activeHypothesisRange = restored
+                    coordinator.hypothesisUndo = nil
                 }
+                textView.setSelectedRange(NSRange(location: NSMaxRange(restored), length: 0))
             }
         }
 
@@ -257,12 +327,23 @@ struct AutoScrollingTextEditor: NSViewRepresentable {
 
             let replaceRange = activeHypothesisRange
                 ?? NSRange(location: insertionLocation(for: editorRange, in: textView), length: 0)
+            // NSRange 按 UTF-16 计长（emoji 等代理对字符须按 NSString length）
+            let updatedRange = NSRange(location: replaceRange.location, length: (newText as NSString).length)
+            let hypothesis = self.hypothesis ?? Hypothesis(session: editorRange)
+            self.hypothesis = hypothesis
+            if let hypothesisUndo {
+                hypothesisUndo.range = updatedRange
+            } else if replaceRange.length > 0 || updatedRange.length > 0 {
+                let original = (textView.string as NSString).substring(with: replaceRange)
+                let record = ReplacementUndo(range: updatedRange, original: original, hypothesis: hypothesis)
+                registerUndo(record, in: textView)
+                hypothesisUndo = record
+            }
 
             changingHypothesis = true
             write(newText, replacing: replaceRange, for: editorRange, in: textView)
             changingHypothesis = false
-            // NSRange 按 UTF-16 计长（emoji 等代理对字符须按 NSString length）
-            activeHypothesisRange = NSRange(location: replaceRange.location, length: (newText as NSString).length)
+            activeHypothesisRange = updatedRange
 
             DispatchQueue.main.async { [weak self] in
                 self?.isInsertingText = false
@@ -271,26 +352,14 @@ struct AutoScrollingTextEditor: NSViewRepresentable {
 
         func commitHypothesisText() {
             activeHypothesisRange = nil
+            hypothesis = nil
+            hypothesisUndo = nil
         }
 
         func resetHypothesisText() {
-            guard let textView else {
-                activeHypothesisRange = nil
-                return
-            }
-
-            if let activeHypothesisRange {
-                isInsertingText = true
-                textView.replaceCharacters(in: activeHypothesisRange, with: "")
-                textView.setSelectedRange(NSRange(location: activeHypothesisRange.location, length: 0))
-                parent.text = textView.string
-                self.activeHypothesisRange = nil
-                DispatchQueue.main.async { [weak self] in
-                    self?.isInsertingText = false
-                }
-            } else {
-                activeHypothesisRange = nil
-            }
+            // 走同一条写入路径，撤销记录才会跟着更新
+            if activeHypothesisRange != nil { updateHypothesisText("") }
+            commitHypothesisText()
         }
 
         private func scrollIfNeeded(_ scrollView: NSScrollView) {

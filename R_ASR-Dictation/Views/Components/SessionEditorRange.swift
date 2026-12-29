@@ -14,8 +14,6 @@ final class SessionEditorRange {
     /// 首次失效时的编辑位置，只含数字，供日志判断是用户改动还是程序改动
     private(set) var editDetail = ""
 
-    var isComposing: Bool { editor?.textView?.hasMarkedText() == true }
-
     func begin(at location: Int, in coordinator: AutoScrollingTextEditor.Coordinator) {
         editor = coordinator
         range = NSRange(location: location, length: 0)
@@ -44,17 +42,10 @@ final class SessionEditorRange {
 
     func didEdit(previous: NSRange, delta: Int) {
         guard let range else { return }
-        let editEnd = NSMaxRange(previous)
-        let rangeEnd = NSMaxRange(range)
-        if editEnd <= range.location {
-            self.range = NSRange(location: range.location + delta, length: range.length)
-        } else if previous.location < rangeEnd {
-            if range.length > 0 { markEdited("本次 \(range)，编辑 \(previous)，增减 \(delta)") }
-            let replacementEnd = editEnd + delta
-            let start = previous.location < range.location ? replacementEnd : range.location
-            let end = editEnd <= rangeEnd ? rangeEnd + delta : previous.location
-            self.range = NSRange(location: start, length: max(0, end - start))
+        if range.length > 0, NSMaxRange(previous) > range.location, previous.location < NSMaxRange(range) {
+            markEdited("本次 \(range)，编辑 \(previous)，增减 \(delta)")
         }
+        self.range = range.tracking(edited: previous, delta: delta)
     }
 
     func replace(_ expected: String, with replacement: String) throws(Failure) {
@@ -106,6 +97,18 @@ extension UndoManager? {
 }
 
 extension NSRange {
+    /// 文字被编辑后（previous 为编辑前被替换的范围，delta 为增减长度），本区间应处的位置。
+    /// 紧贴两端的编辑算在区间外；跨过边界的编辑，新文字不计入区间
+    func tracking(edited previous: NSRange, delta: Int) -> NSRange {
+        let editEnd = NSMaxRange(previous)
+        let rangeEnd = NSMaxRange(self)
+        if editEnd <= location { return NSRange(location: location + delta, length: length) }
+        if previous.location >= rangeEnd { return self }
+        let start = previous.location < location ? editEnd + delta : location
+        let end = editEnd <= rangeEnd ? rangeEnd + delta : previous.location
+        return NSRange(location: start, length: Swift.max(0, end - start))
+    }
+
     /// 程序替换 replaced 后，用户选区应处的位置。光标正好在被替换内容末尾时跟到新末尾，在别处时留在原来的文字上。
     func adjusted(replacing replaced: NSRange, newLength: Int) -> NSRange {
         let oldEnd = NSMaxRange(replaced)
