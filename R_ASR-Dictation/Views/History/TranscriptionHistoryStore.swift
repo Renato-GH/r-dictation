@@ -64,13 +64,8 @@ final class TranscriptionHistoryStore: ObservableObject {
     }
 
     func add(_ record: TranscriptionRecord) {
-        // 在局部数组里完成插入与裁剪再一次性赋值：records 的 didSet 每次都全量落盘
-        var updated = records
-        updated.insert(record, at: 0)
-        if updated.count > Self.recordLimit {
-            updated.removeLast(updated.count - Self.recordLimit)
-        }
-        records = updated
+        // 不设条数上限：历史只由用户手动删除，不自动丢弃旧记录
+        records.insert(record, at: 0)
     }
 
     func delete(recordID: String) {
@@ -80,8 +75,6 @@ final class TranscriptionHistoryStore: ObservableObject {
     func clear() {
         records.removeAll()
     }
-
-    private static let recordLimit = 2_000
 
     private func persist() {
         guard !isPersistenceSuspended else { return }

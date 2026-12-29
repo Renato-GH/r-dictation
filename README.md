@@ -118,7 +118,7 @@ How a provider stores or uses your data is up to its own terms.
 
 **Stored on your Mac:**
 
-- Transcription history (up to 2,000 entries, as plain JSON) and hotwords, in the app's sandbox container
+- Transcription history (no entry limit, as plain JSON) and hotwords, in the app's sandbox container
 - API keys, in the Keychain
 - Temporary audio segments, which are deleted after processing, and a small technical recorder log without transcript text
 
