@@ -3282,12 +3282,12 @@
         }
       }
     },
-    "WAV, MP3, FLAC, and OGG are uploaded as they are (M4A isn’t supported and is converted to WAV). Audio over 118 minutes or 240 MB is split at pauses (up to 30 minutes each)." : {
+    "WAV, MP3, FLAC, and OGG (Opus) are uploaded as they are (M4A isn’t supported and is converted to WAV). Audio over 118 minutes or 240 MB is split at pauses (up to 30 minutes each)." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "原生支持 WAV/MP3/FLAC/OGG（不支持 M4A，自动转 WAV）；客户端超 118 分钟或 240 MB 自动按停顿切段（每段最长 30 分钟）。"
+            "value" : "原生支持 WAV/MP3/FLAC/OGG (Opus)（不支持 M4A，自动转 WAV）；客户端超 118 分钟或 240 MB 自动按停顿切段（每段最长 30 分钟）。"
           }
         }
       }

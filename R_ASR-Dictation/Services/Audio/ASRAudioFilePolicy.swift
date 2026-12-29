@@ -84,7 +84,7 @@ nonisolated struct ASRAudioFilePolicy: Sendable {
         ),
         nativeFormatsLabel: String(localized: "WAV, MP3, FLAC, OGG"),
         limitsLabel: String(localized: "Provider: < 2 hours / 250 MB. This app: ≤ 118 minutes / 240 MB per upload"),
-        behaviorSummary: String(localized: "WAV, MP3, FLAC, and OGG are uploaded as they are (M4A isn’t supported and is converted to WAV). Audio over 118 minutes or 240 MB is split at pauses (up to 30 minutes each).")
+        behaviorSummary: String(localized: "WAV, MP3, FLAC, and OGG (Opus) are uploaded as they are (M4A isn’t supported and is converted to WAV). Audio over 118 minutes or 240 MB is split at pauses (up to 30 minutes each).")
     )
 
     private static let openAIPolicy = ASRAudioFilePolicy(
