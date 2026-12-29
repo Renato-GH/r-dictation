@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 77;
+	objectVersion = 110;
 	objects = {
 
 /* Begin PBXFileReference section */
@@ -21,10 +21,8 @@
 /* Begin PBXFrameworksBuildPhase section */
 		9F730AAD2F126F1500F34560 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
@@ -58,14 +56,10 @@
 			);
 			buildRules = (
 			);
-			dependencies = (
-			);
 			fileSystemSynchronizedGroups = (
 				9F730AB22F126F1500F34560 /* R_ASR-Dictation */,
 			);
 			name = "R_ASR-Dictation";
-			packageProductDependencies = (
-			);
 			productName = "R_ASR-Dictation";
 			productReference = 9F730AB02F126F1500F34560 /* R_ASR-Dictation.app */;
 			productType = "com.apple.product-type.application";
@@ -95,7 +89,7 @@
 			);
 			mainGroup = 9F730AA72F126F1500F34560;
 			minimizedProjectReferenceProxies = 1;
-			preferredProjectObjectVersion = 77;
+			preferredProjectObjectVersion = 110;
 			productRefGroup = 9F730AB12F126F1500F34560 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -108,25 +102,21 @@
 /* Begin PBXResourcesBuildPhase section */
 		9F730AAE2F126F1500F34560 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		9F730AAC2F126F1500F34560 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
-		9F730AB92F126F1600F34560 /* Debug */ = {
+		9F730AB92F126F1600F34560 /* Debug configuration for PBXProject "R_ASR-Dictation" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -193,7 +183,7 @@
 			};
 			name = Debug;
 		};
-		9F730ABA2F126F1600F34560 /* Release */ = {
+		9F730ABA2F126F1600F34560 /* Release configuration for PBXProject "R_ASR-Dictation" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -252,7 +242,7 @@
 			};
 			name = Release;
 		};
-		9F730ABC2F126F1600F34560 /* Debug */ = {
+		9F730ABC2F126F1600F34560 /* Debug configuration for PBXNativeTarget "R_ASR-Dictation" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -289,7 +279,7 @@
 			};
 			name = Debug;
 		};
-		9F730ABD2F126F1600F34560 /* Release */ = {
+		9F730ABD2F126F1600F34560 /* Release configuration for PBXNativeTarget "R_ASR-Dictation" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -332,19 +322,17 @@
 		9F730AAB2F126F1500F34560 /* Build configuration list for PBXProject "R_ASR-Dictation" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				9F730AB92F126F1600F34560 /* Debug */,
-				9F730ABA2F126F1600F34560 /* Release */,
+				9F730AB92F126F1600F34560 /* Debug configuration for PBXProject "R_ASR-Dictation" */,
+				9F730ABA2F126F1600F34560 /* Release configuration for PBXProject "R_ASR-Dictation" */,
 			);
-			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 		9F730ABB2F126F1600F34560 /* Build configuration list for PBXNativeTarget "R_ASR-Dictation" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				9F730ABC2F126F1600F34560 /* Debug */,
-				9F730ABD2F126F1600F34560 /* Release */,
+				9F730ABC2F126F1600F34560 /* Debug configuration for PBXNativeTarget "R_ASR-Dictation" */,
+				9F730ABD2F126F1600F34560 /* Release configuration for PBXNativeTarget "R_ASR-Dictation" */,
 			);
-			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
